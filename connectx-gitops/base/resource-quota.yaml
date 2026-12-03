@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: connectx-resource-quota
+  namespace: connectx
+  labels:
+    app.kubernetes.io/name: connectx
+spec:
+  hard:
+    requests.cpu: "6"
+    requests.memory: "8Gi"
+    limits.cpu: "16"
+    limits.memory: "20Gi"
+    pods: "30"
+    persistentvolumeclaims: "5"
