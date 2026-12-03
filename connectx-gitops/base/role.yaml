@@ -1,0 +1,15 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: connectx-app-role
+  namespace: connectx
+  labels:
+    app.kubernetes.io/name: connectx
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["connectx-config", "connectx-nginx-config"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]

@@ -1,0 +1,15 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: connectx-app-rolebinding
+  namespace: connectx
+  labels:
+    app.kubernetes.io/name: connectx
+subjects:
+  - kind: ServiceAccount
+    name: connectx-app-sa
+    namespace: connectx
+roleRef:
+  kind: Role
+  name: connectx-app-role
+  apiGroup: rbac.authorization.k8s.io

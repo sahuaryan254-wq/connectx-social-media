@@ -1,0 +1,110 @@
+import { useEffect, useState } from "react";
+import { ShieldCheck } from "lucide-react";
+import { authApi } from "../api/endpoints";
+
+export default function AdminDashboardPage() {
+  const [stats, setStats] = useState(null);
+  const [users, setUsers] = useState([]);
+  const [error, setError] = useState("");
+
+  const loadAdminData = async () => {
+    try {
+      const [statsRes, usersRes] = await Promise.all([
+        authApi.adminStats(),
+        authApi.adminUsers(),
+      ]);
+      setStats(statsRes.data);
+      setUsers(usersRes.data.results || usersRes.data);
+    } catch {
+      setError("Admin privileges required to view platform analytics.");
+    }
+  };
+
+  useEffect(() => {
+    loadAdminData();
+  }, []);
+
+  const toggleActive = async (u) => {
+    await authApi.adminUpdateUser(u.id, { is_active: !u.is_active });
+    loadAdminData();
+  };
+
+  if (error) {
+    return <div className="cx-card p-8 text-center text-red-400">{error}</div>;
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-3">
+        <ShieldCheck className="h-6 w-6 text-orange-500" />
+        <div>
+          <h1 className="text-xl font-bold">Admin Dashboard</h1>
+          <p className="text-xs text-zinc-400">Platform metrics and user moderation</p>
+        </div>
+      </div>
+
+      {stats && (
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+          {[
+            { label: "Total Users", value: stats.total_users },
+            { label: "Active Users", value: stats.active_users },
+            { label: "Total Posts", value: stats.total_posts },
+            { label: "Comments", value: stats.total_comments },
+            { label: "Likes", value: stats.total_likes },
+            { label: "Active/All Stories", value: stats.total_stories },
+          ].map((item) => (
+            <div key={item.label} className="cx-card p-4">
+              <p className="text-xs text-zinc-400">{item.label}</p>
+              <p className="text-2xl font-extrabold text-orange-500 mt-1">{item.value}</p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="cx-card overflow-x-auto">
+        <table className="w-full text-sm text-left">
+          <thead className="border-b border-zinc-800 text-xs uppercase text-zinc-400">
+            <tr>
+              <th className="px-4 py-3">User</th>
+              <th className="px-4 py-3">Role</th>
+              <th className="px-4 py-3">Posts</th>
+              <th className="px-4 py-3">Followers</th>
+              <th className="px-4 py-3">Status</th>
+              <th className="px-4 py-3">Action</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-zinc-800/70">
+            {users.map((u) => (
+              <tr key={u.id}>
+                <td className="px-4 py-3">
+                  <p className="font-semibold">@{u.username}</p>
+                  <p className="text-xs text-zinc-400">{u.email}</p>
+                </td>
+                <td className="px-4 py-3 text-orange-400">{u.role}</td>
+                <td className="px-4 py-3">{u.posts_count}</td>
+                <td className="px-4 py-3">{u.followers_count}</td>
+                <td className="px-4 py-3">
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-xs ${
+                      u.is_active ? "bg-emerald-500/20 text-emerald-400" : "bg-red-500/20 text-red-400"
+                    }`}
+                  >
+                    {u.is_active ? "Active" : "Suspended"}
+                  </span>
+                </td>
+                <td className="px-4 py-3">
+                  <button
+                    onClick={() => toggleActive(u)}
+                    className="text-xs text-orange-400 hover:underline"
+                  >
+                    {u.is_active ? "Suspend" : "Activate"}
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

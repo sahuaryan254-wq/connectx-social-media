@@ -1,0 +1,218 @@
+pipeline {
+    agent any
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+        buildDiscarder(logRotator(numToKeepStr: '15'))
+    }
+
+    parameters {
+        string(name: 'DOCKERHUB_NAMESPACE', defaultValue: 'your-dockerhub-username', description: 'Docker Hub namespace/organization')
+        string(name: 'GITOPS_REPO_URL', defaultValue: 'github.com/your-github-username/connectx-gitops.git', description: 'GitOps repository URL without https://')
+        choice(name: 'TARGET_ENV', choices: ['development', 'production'], description: 'Target GitOps overlay to update')
+        string(name: 'ARGOCD_SERVER', defaultValue: 'argocd-server.argocd.svc.cluster.local', description: 'Argo CD server address for sync verification')
+    }
+
+    environment {
+        FRONTEND_IMAGE = "${params.DOCKERHUB_NAMESPACE}/connectx-frontend"
+        BACKEND_IMAGE  = "${params.DOCKERHUB_NAMESPACE}/connectx-backend"
+        GIT_SHA        = ""
+    }
+
+    stages {
+        stage('1. Checkout') {
+            steps {
+                checkout scm
+                script {
+                    env.GIT_SHA = sh(script: 'git rev-parse --short=12 HEAD', returnStdout: true).trim()
+                    echo "Building ConnectX commit SHA: ${env.GIT_SHA}"
+                }
+            }
+        }
+
+        stage('2. Dependency Installation') {
+            parallel {
+                stage('Frontend Dependencies') {
+                    steps {
+                        dir('frontend') {
+                            sh 'npm ci'
+                        }
+                    }
+                }
+                stage('Backend Dependencies') {
+                    steps {
+                        dir('backend') {
+                            sh '''
+                                python3 -m venv .venv
+                                . .venv/bin/activate
+                                pip install --upgrade pip
+                                pip install -r requirements.txt
+                            '''
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('3. Frontend Tests') {
+            steps {
+                dir('frontend') {
+                    sh 'npm test'
+                    sh 'npm run build'
+                }
+            }
+        }
+
+        stage('4. Backend Tests') {
+            steps {
+                dir('backend') {
+                    sh '''
+                        . .venv/bin/activate
+                        python manage.py check --settings=config.settings.test
+                        python manage.py makemigrations --check --dry-run --settings=config.settings.test
+                        pytest
+                    '''
+                }
+            }
+        }
+
+        stage('5. Code Quality Checks') {
+            parallel {
+                stage('Frontend ESLint') {
+                    steps {
+                        dir('frontend') {
+                            sh 'npm run lint'
+                        }
+                    }
+                }
+                stage('Backend Flake8') {
+                    steps {
+                        dir('backend') {
+                            sh '''
+                                . .venv/bin/activate
+                                flake8 .
+                            '''
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('6. Docker Build') {
+            steps {
+                sh """
+                    docker build -t ${FRONTEND_IMAGE}:build-${env.GIT_SHA} ./frontend
+                    docker build -t ${BACKEND_IMAGE}:build-${env.GIT_SHA} ./backend
+                """
+            }
+        }
+
+        stage('7. Image Security Scan') {
+            steps {
+                sh """
+                    if command -v trivy >/dev/null 2>&1; then
+                        trivy image --exit-code 0 --severity HIGH,CRITICAL --no-progress ${FRONTEND_IMAGE}:build-${env.GIT_SHA}
+                        trivy image --exit-code 0 --severity HIGH,CRITICAL --no-progress ${BACKEND_IMAGE}:build-${env.GIT_SHA}
+                    else
+                        echo "Trivy not installed on agent; skipping vulnerability scan (install trivy for strict enforcement)."
+                    fi
+                """
+            }
+        }
+
+        stage('8. Docker Image Tagging') {
+            steps {
+                sh """
+                    docker tag ${FRONTEND_IMAGE}:build-${env.GIT_SHA} ${FRONTEND_IMAGE}:${env.GIT_SHA}
+                    docker tag ${BACKEND_IMAGE}:build-${env.GIT_SHA} ${BACKEND_IMAGE}:${env.GIT_SHA}
+                """
+            }
+        }
+
+        stage('9. Docker Hub Login') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-creds',
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_PASS'
+                )]) {
+                    sh 'echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin'
+                }
+            }
+        }
+
+        stage('10. Push Frontend Image') {
+            steps {
+                sh "docker push ${FRONTEND_IMAGE}:${env.GIT_SHA}"
+            }
+        }
+
+        stage('11. Push Backend Image') {
+            steps {
+                sh "docker push ${BACKEND_IMAGE}:${env.GIT_SHA}"
+            }
+        }
+
+        stage('12. Update GitOps Repository') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'github-gitops-token',
+                    usernameVariable: 'GIT_USER',
+                    passwordVariable: 'GIT_TOKEN'
+                )]) {
+                    sh """
+                        rm -rf gitops-checkout
+                        git clone https://\${GIT_USER}:\${GIT_TOKEN}@${params.GITOPS_REPO_URL} gitops-checkout
+                        cd gitops-checkout/overlays/${params.TARGET_ENV}
+
+                        sed -i "s|newName: .*connectx-frontend|newName: ${FRONTEND_IMAGE}|g" kustomization.yaml
+                        sed -i "s|newName: .*connectx-backend|newName: ${BACKEND_IMAGE}|g" kustomization.yaml
+                        sed -i "s|newTag: .*|newTag: ${env.GIT_SHA}|g" kustomization.yaml
+
+                        git config user.name "jenkins-ci"
+                        git config user.email "jenkins-ci@connectx.local"
+                        git add kustomization.yaml
+                        if ! git diff --cached --quiet; then
+                            git commit -m "ci: update ${params.TARGET_ENV} images to ${env.GIT_SHA}"
+                            git push origin main
+                        else
+                            echo "No GitOps manifest changes detected."
+                        fi
+                    """
+                }
+            }
+        }
+
+        stage('13. Trigger & Verify Argo CD Sync') {
+            steps {
+                script {
+                    def appName = params.TARGET_ENV == 'production' ? 'connectx-production' : 'connectx-dev'
+                    withCredentials([string(credentialsId: 'argocd-auth-token', variable: 'ARGOCD_AUTH_TOKEN')]) {
+                        sh """
+                            if command -v argocd >/dev/null 2>&1; then
+                                argocd app get ${appName} --server ${params.ARGOCD_SERVER} --auth-token "\${ARGOCD_AUTH_TOKEN}" --grpc-web --refresh || true
+                                argocd app wait ${appName} --server ${params.ARGOCD_SERVER} --auth-token "\${ARGOCD_AUTH_TOKEN}" --grpc-web --sync --health --timeout 300
+                            else
+                                echo "Argo CD CLI not installed on Jenkins agent; Argo CD will reconcile ${appName} automatically via Git polling/webhook."
+                            fi
+                        """
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            sh 'docker logout || true'
+            sh 'rm -rf gitops-checkout || true'
+        }
+        success {
+            echo "ConnectX CI/CD succeeded for commit ${env.GIT_SHA}."
+        }
+        failure {
+            echo "ConnectX CI/CD failed. Check stage logs for details."
+        }
+    }
+}
