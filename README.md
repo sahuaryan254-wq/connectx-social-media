@@ -18,16 +18,9 @@ This workspace holds the two-repository ConnectX architecture:
 7. **Phase 7:** Monitoring & logging stack (Prometheus, Grafana dashboards, Loki, Grafana Alloy/Promtail).
 8. **Phase 8:** Final README, troubleshooting guide, and full validation checklist.
 
-## Phase 1 Prerequisite Verification
+## Documentation & Validation
 
-Run in **Windows PowerShell**:
-
-```powershell
-.\scripts\check-prerequisites.ps1
-```
-
-Or in **WSL Ubuntu**:
-
-```bash
-bash scripts/check-prerequisites.sh
-```
+- Complete platform & DevOps guide: [`connectx-app/README.md`](connectx-app/README.md)
+- GitOps manifests guide: [`connectx-gitops/README.md`](connectx-gitops/README.md)
+- System architecture & schema: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+- Full validation runner (WSL Ubuntu): `bash scripts/validate-all.sh`

@@ -1,0 +1,102 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: connectx-config
+  namespace: connectx
+data:
+  DJANGO_SETTINGS_MODULE: "config.settings.prod"
+  DJANGO_ENV: "production"
+  DJANGO_DEBUG: "False"
+  DJANGO_ALLOWED_HOSTS: "connectx.example.com,api.connectx.example.com"
+  CORS_ALLOWED_ORIGINS: "https://connectx.example.com"
+  CSRF_TRUSTED_ORIGINS: "https://connectx.example.com"
+  SESSION_COOKIE_SECURE: "True"
+  CSRF_COOKIE_SECURE: "True"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: connectx-frontend
+  namespace: connectx
+spec:
+  replicas: 3
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: connectx-backend
+  namespace: connectx
+spec:
+  replicas: 3
+  template:
+    spec:
+      containers:
+        - name: backend
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "384Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: connectx-celery
+  namespace: connectx
+spec:
+  replicas: 2
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: connectx-ingress
+  namespace: connectx
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  tls:
+    - hosts:
+        - connectx.example.com
+      secretName: connectx-tls-cert
+  rules:
+    - host: connectx.example.com
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: connectx-backend
+                port:
+                  number: 8000
+          - path: /admin
+            pathType: Prefix
+            backend:
+              service:
+                name: connectx-backend
+                port:
+                  number: 8000
+          - path: /ws
+            pathType: Prefix
+            backend:
+              service:
+                name: connectx-backend
+                port:
+                  number: 8000
+          - path: /media
+            pathType: Prefix
+            backend:
+              service:
+                name: connectx-backend
+                port:
+                  number: 8000
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: connectx-frontend
+                port:
+                  number: 80
