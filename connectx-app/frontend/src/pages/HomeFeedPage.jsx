@@ -17,7 +17,6 @@ export default function HomeFeedPage() {
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  // Quick post composer state
   const [quickCaption, setQuickCaption] = useState("");
   const [quickFiles, setQuickFiles] = useState([]);
   const [posting, setPosting] = useState(false);
@@ -70,7 +69,6 @@ export default function HomeFeedPage() {
       <div className="lg:col-span-2 space-y-5">
         <StoryBar stories={stories} />
 
-        {/* Quick Post Composer */}
         <form onSubmit={handleQuickPost} className="cx-card p-4 space-y-3">
           <div className="flex gap-3">
             <Avatar src={user?.avatar} username={user?.username} size="sm" />
@@ -84,7 +82,7 @@ export default function HomeFeedPage() {
           </div>
           <div className="flex items-center justify-between">
             <label className="cx-btn-secondary text-xs cursor-pointer">
-              <ImagePlus className="h-4 w-4 text-orange-500" />
+              <ImagePlus className="h-4 w-4 text-cyan-400" />
               {quickFiles.length > 0 ? `${quickFiles.length} file(s) selected` : "Photo / Video"}
               <input
                 type="file"
@@ -102,11 +100,11 @@ export default function HomeFeedPage() {
         </form>
 
         {loading ? (
-          <div className="cx-card p-8 text-center text-zinc-400">Loading your feed...</div>
+          <div className="cx-card p-8 text-center text-slate-400">Loading your feed...</div>
         ) : posts.length === 0 ? (
           <div className="cx-card p-8 text-center space-y-3">
-            <p className="text-zinc-300 font-medium">Your feed is quiet right now.</p>
-            <p className="text-sm text-zinc-500">
+            <p className="font-medium">Your feed is quiet right now.</p>
+            <p className="text-sm text-slate-400">
               Follow people or create your first post to light up your timeline.
             </p>
             <div className="flex justify-center gap-3">
@@ -146,11 +144,11 @@ export default function HomeFeedPage() {
 
       <aside className="space-y-4">
         <div className="cx-card p-5 space-y-4">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-zinc-400">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">
             Suggested Creators
           </h2>
           {suggested.length === 0 ? (
-            <p className="text-xs text-zinc-500">No new suggestions right now.</p>
+            <p className="text-xs text-slate-400">No new suggestions right now.</p>
           ) : (
             <div className="space-y-3">
               {suggested.slice(0, 5).map((p) => (
@@ -159,12 +157,12 @@ export default function HomeFeedPage() {
                     <Avatar src={p.avatar} username={p.username} size="sm" />
                     <div className="min-w-0">
                       <p className="text-sm font-semibold truncate">{p.display_name || p.username}</p>
-                      <p className="text-xs text-zinc-400 truncate">@{p.username}</p>
+                      <p className="text-xs text-slate-400 truncate">@{p.username}</p>
                     </div>
                   </Link>
                   <button
                     onClick={() => handleFollowToggle(p.username)}
-                    className="rounded-lg bg-orange-500/15 text-orange-400 hover:bg-orange-500 hover:text-black px-3 py-1 text-xs font-semibold transition"
+                    className="rounded-lg bg-indigo-500/15 text-indigo-400 hover:bg-indigo-500 hover:text-white px-3 py-1 text-xs font-semibold transition"
                   >
                     Follow
                   </button>
@@ -175,20 +173,20 @@ export default function HomeFeedPage() {
         </div>
 
         <div className="cx-card p-5 space-y-3">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
-            <Hash className="h-4 w-4 text-orange-500" /> Trending Hashtags
+          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+            <Hash className="h-4 w-4 text-cyan-400" /> Trending Hashtags
           </h2>
           {trending.length === 0 ? (
-            <p className="text-xs text-zinc-500">Post with #tags to see trends.</p>
+            <p className="text-xs text-slate-400">Post with #tags to see trends.</p>
           ) : (
             <div className="flex flex-wrap gap-2">
               {trending.map((item) => (
                 <Link
                   key={item.tag}
                   to={`/explore?hashtag=${encodeURIComponent(item.tag)}`}
-                  className="rounded-full border border-zinc-800 bg-zinc-900 hover:border-orange-500 px-3 py-1 text-xs text-orange-400"
+                  className="rounded-full border border-[var(--cx-border)] bg-[var(--cx-input)] hover:border-cyan-400 px-3 py-1 text-xs text-cyan-400"
                 >
-                  #{item.tag} <span className="text-zinc-500">({item.count})</span>
+                  #{item.tag} <span className="text-slate-400">({item.count})</span>
                 </Link>
               ))}
             </div>

@@ -6,17 +6,21 @@ import {
   Home,
   LogOut,
   MessageCircle,
+  Moon,
   PlusSquare,
   Search,
   Settings,
   ShieldCheck,
+  Sun,
   User,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
 import Avatar from "./Avatar";
 
 export default function Layout({ children }) {
   const { user, unreadNotifications, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -46,17 +50,26 @@ export default function Layout({ children }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100">
+    <div className="min-h-screen cx-surface-bg">
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 md:left-0 z-30 border-r border-zinc-800/90 bg-[#0d0d11] px-4 py-6">
-        <Link to="/feed" className="flex items-center gap-2.5 px-3 mb-8">
-          <div className="h-9 w-9 rounded-xl bg-orange-500 flex items-center justify-center text-black font-black text-lg">
-            CX
-          </div>
-          <span className="text-xl font-bold tracking-tight text-white">
-            Connect<span className="text-orange-500">X</span>
-          </span>
-        </Link>
+      <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 md:left-0 z-30 border-r cx-sidebar-bg px-4 py-6">
+        <div className="flex items-center justify-between px-2 mb-8">
+          <Link to="/feed" className="flex items-center gap-2.5">
+            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-white font-black text-lg shadow-md shadow-indigo-500/25">
+              CX
+            </div>
+            <span className="text-xl font-bold tracking-tight">
+              Connect<span className="text-cyan-400">X</span>
+            </span>
+          </Link>
+          <button
+            onClick={toggleTheme}
+            title="Switch Light/Dark Theme"
+            className="p-2 rounded-xl border border-[var(--cx-border)] text-slate-400 hover:text-cyan-400 transition"
+          >
+            {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
+        </div>
 
         <nav className="flex-1 space-y-1.5">
           {navItems.map((item) => {
@@ -68,8 +81,8 @@ export default function Layout({ children }) {
                 className={({ isActive }) =>
                   `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
                     isActive
-                      ? "bg-orange-500 text-black font-semibold"
-                      : "text-zinc-300 hover:bg-zinc-900 hover:text-white"
+                      ? "bg-gradient-to-r from-indigo-600 to-cyan-600 text-white font-semibold shadow-md shadow-indigo-500/20"
+                      : "text-slate-400 hover:bg-indigo-500/10 hover:text-indigo-400"
                   }`
                 }
               >
@@ -78,7 +91,7 @@ export default function Layout({ children }) {
                   {item.label}
                 </span>
                 {item.badge > 0 && (
-                  <span className="rounded-full bg-orange-600 text-white px-2 py-0.5 text-xs font-bold">
+                  <span className="rounded-full bg-rose-500 text-white px-2 py-0.5 text-xs font-bold">
                     {item.badge}
                   </span>
                 )}
@@ -87,20 +100,20 @@ export default function Layout({ children }) {
           })}
         </nav>
 
-        <div className="pt-4 border-t border-zinc-800 space-y-3">
+        <div className="pt-4 border-t border-[var(--cx-border)] space-y-3">
           <Link
             to={`/profile/${user?.username}`}
-            className="flex items-center gap-3 px-2 py-1.5 rounded-xl hover:bg-zinc-900"
+            className="flex items-center gap-3 px-2 py-1.5 rounded-xl hover:bg-indigo-500/10"
           >
             <Avatar src={user?.avatar} username={user?.username} size="sm" />
             <div className="min-w-0">
               <p className="text-sm font-semibold truncate">{user?.display_name || user?.username}</p>
-              <p className="text-xs text-zinc-400 truncate">@{user?.username}</p>
+              <p className="text-xs text-slate-400 truncate">@{user?.username}</p>
             </div>
           </Link>
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-sm text-zinc-400 hover:text-red-400 hover:bg-zinc-900 transition"
+            className="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-sm text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition"
           >
             <LogOut className="h-4 w-4" />
             Log out
@@ -110,20 +123,23 @@ export default function Layout({ children }) {
 
       {/* Main Content Area */}
       <div className="md:pl-64 min-h-screen flex flex-col pb-16 md:pb-0">
-        <header className="md:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-[#0d0d11]/95 backdrop-blur border-b border-zinc-800">
+        <header className="md:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 cx-sidebar-bg/95 backdrop-blur border-b">
           <Link to="/feed" className="text-lg font-bold">
-            Connect<span className="text-orange-500">X</span>
+            Connect<span className="text-cyan-400">X</span>
           </Link>
-          <div className="flex items-center gap-3">
-            <Link to="/notifications" className="relative p-1.5 text-zinc-300">
+          <div className="flex items-center gap-2">
+            <button onClick={toggleTheme} className="p-1.5 text-slate-400">
+              {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+            </button>
+            <Link to="/notifications" className="relative p-1.5 text-slate-400">
               <Bell className="h-5 w-5" />
               {unreadNotifications > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 h-4 min-w-[16px] rounded-full bg-orange-500 text-black text-[10px] font-bold flex items-center justify-center px-1">
+                <span className="absolute -top-0.5 -right-0.5 h-4 min-w-[16px] rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center px-1">
                   {unreadNotifications}
                 </span>
               )}
             </Link>
-            <Link to="/settings" className="p-1.5 text-zinc-300">
+            <Link to="/settings" className="p-1.5 text-slate-400">
               <Settings className="h-5 w-5" />
             </Link>
           </div>
@@ -134,7 +150,7 @@ export default function Layout({ children }) {
         </main>
 
         {/* Mobile Bottom Nav */}
-        <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0d0d11]/95 backdrop-blur border-t border-zinc-800 flex justify-around py-2">
+        <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 cx-sidebar-bg/95 backdrop-blur border-t flex justify-around py-2">
           {[
             { to: "/feed", icon: Home },
             { to: "/explore", icon: Compass },
@@ -148,7 +164,7 @@ export default function Layout({ children }) {
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `p-2 rounded-xl ${isActive ? "text-orange-500" : "text-zinc-400"}`
+                  `p-2 rounded-xl ${isActive ? "text-cyan-400" : "text-slate-400"}`
                 }
               >
                 <Icon className="h-6 w-6" />

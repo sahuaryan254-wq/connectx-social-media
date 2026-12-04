@@ -15,7 +15,7 @@ function renderCaptionWithHashtags(text) {
         <Link
           key={idx}
           to={`/explore?hashtag=${encodeURIComponent(tag)}`}
-          className="text-orange-400 hover:underline font-medium"
+          className="text-cyan-400 hover:underline font-medium"
         >
           {part}
         </Link>
@@ -136,10 +136,10 @@ export default function PostCard({ post, onUpdated, onDeleted }) {
         <Link to={`/profile/${post.author?.username}`} className="flex items-center gap-3">
           <Avatar src={post.author?.avatar} username={post.author?.username} />
           <div>
-            <p className="text-sm font-semibold text-white hover:text-orange-400">
+            <p className="text-sm font-semibold hover:text-cyan-400">
               {post.author?.display_name || post.author?.username}
             </p>
-            <p className="text-xs text-zinc-400">
+            <p className="text-xs text-slate-400">
               @{post.author?.username} · {new Date(post.created_at).toLocaleString()}
             </p>
           </div>
@@ -153,14 +153,14 @@ export default function PostCard({ post, onUpdated, onDeleted }) {
                 setEditing((v) => !v);
               }}
               title="Edit post"
-              className="p-2 text-zinc-500 hover:text-orange-400 rounded-lg hover:bg-zinc-900"
+              className="p-2 text-slate-400 hover:text-cyan-400 rounded-lg hover:bg-indigo-500/10"
             >
               <Pencil className="h-4 w-4" />
             </button>
             <button
               onClick={handleDelete}
               title="Delete post"
-              className="p-2 text-zinc-500 hover:text-red-400 rounded-lg hover:bg-zinc-900"
+              className="p-2 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-rose-500/10"
             >
               <Trash2 className="h-4 w-4" />
             </button>
@@ -186,15 +186,15 @@ export default function PostCard({ post, onUpdated, onDeleted }) {
           </div>
         </form>
       ) : (
-        caption && <p className="text-sm text-zinc-100 whitespace-pre-line">{renderCaptionWithHashtags(caption)}</p>
+        caption && <p className="text-sm whitespace-pre-line">{renderCaptionWithHashtags(caption)}</p>
       )}
 
       {post.shared_post_detail && (
-        <div className="rounded-xl border border-zinc-800 bg-[#0d0d11] p-3.5 space-y-2">
-          <p className="text-xs text-orange-400 font-semibold">
+        <div className="rounded-xl border border-[var(--cx-border)] bg-[var(--cx-input)] p-3.5 space-y-2">
+          <p className="text-xs text-cyan-400 font-semibold">
             Reposted from @{post.shared_post_detail.author?.username}
           </p>
-          <p className="text-sm text-zinc-300">{post.shared_post_detail.caption}</p>
+          <p className="text-sm text-slate-300">{post.shared_post_detail.caption}</p>
         </div>
       )}
 
@@ -213,28 +213,28 @@ export default function PostCard({ post, onUpdated, onDeleted }) {
                 key={m.id}
                 src={m.url}
                 alt="Post media"
-                className="w-full max-h-[520px] rounded-xl object-cover border border-zinc-800"
+                className="w-full max-h-[520px] rounded-xl object-cover border border-[var(--cx-border)]"
               />
             )
           )}
         </div>
       )}
 
-      <div className="flex items-center justify-between pt-2 border-t border-zinc-800/80 text-sm">
+      <div className="flex items-center justify-between pt-2 border-t border-[var(--cx-border)] text-sm">
         <div className="flex items-center gap-6">
           <button
             onClick={handleToggleLike}
             className={`flex items-center gap-1.5 transition ${
-              liked ? "text-orange-500 font-semibold" : "text-zinc-400 hover:text-white"
+              liked ? "text-rose-500 font-semibold" : "text-slate-400 hover:text-rose-400"
             }`}
           >
-            <Heart className={`h-5 w-5 ${liked ? "fill-orange-500" : ""}`} />
+            <Heart className={`h-5 w-5 ${liked ? "fill-rose-500" : ""}`} />
             <span>{likesCount}</span>
           </button>
 
           <button
             onClick={loadComments}
-            className="flex items-center gap-1.5 text-zinc-400 hover:text-white transition"
+            className="flex items-center gap-1.5 text-slate-400 hover:text-indigo-400 transition"
           >
             <MessageSquare className="h-5 w-5" />
             <span>{commentsCount}</span>
@@ -242,7 +242,7 @@ export default function PostCard({ post, onUpdated, onDeleted }) {
 
           <button
             onClick={handleShare}
-            className="flex items-center gap-1.5 text-zinc-400 hover:text-orange-400 transition"
+            className="flex items-center gap-1.5 text-slate-400 hover:text-cyan-400 transition"
           >
             <Share2 className="h-5 w-5" />
             <span>{post.shares_count || 0}</span>
@@ -252,37 +252,34 @@ export default function PostCard({ post, onUpdated, onDeleted }) {
         <button
           onClick={handleToggleSave}
           title={saved ? "Unsave post" : "Save post"}
-          className={`transition ${saved ? "text-orange-500" : "text-zinc-400 hover:text-white"}`}
+          className={`transition ${saved ? "text-cyan-400" : "text-slate-400 hover:text-cyan-400"}`}
         >
-          <Bookmark className={`h-5 w-5 ${saved ? "fill-orange-500" : ""}`} />
+          <Bookmark className={`h-5 w-5 ${saved ? "fill-cyan-400" : ""}`} />
         </button>
       </div>
 
       {commentsOpen && (
-        <div className="pt-3 border-t border-zinc-800/80 space-y-3">
+        <div className="pt-3 border-t border-[var(--cx-border)] space-y-3">
           <div className="space-y-2 max-h-60 overflow-y-auto">
             {comments.length === 0 ? (
-              <p className="text-xs text-zinc-500">No comments yet. Start the conversation!</p>
+              <p className="text-xs text-slate-400">No comments yet. Start the conversation!</p>
             ) : (
               comments.map((c) => (
-                <div
-                  key={c.id}
-                  className={`flex gap-2.5 text-sm ${c.parent ? "pl-8" : ""}`}
-                >
+                <div key={c.id} className={`flex gap-2.5 text-sm ${c.parent ? "pl-8" : ""}`}>
                   <Avatar src={c.author?.avatar} username={c.author?.username} size="sm" />
-                  <div className="bg-zinc-900 rounded-xl px-3 py-2 flex-1">
+                  <div className="bg-[var(--cx-input)] border border-[var(--cx-border)] rounded-xl px-3 py-2 flex-1">
                     <div className="flex items-center justify-between gap-2">
                       <Link
                         to={`/profile/${c.author?.username}`}
-                        className="font-semibold text-xs text-orange-400 hover:underline"
+                        className="font-semibold text-xs text-cyan-400 hover:underline"
                       >
                         @{c.author?.username}
                       </Link>
-                      <div className="flex items-center gap-2 text-[11px] text-zinc-500">
+                      <div className="flex items-center gap-2 text-[11px] text-slate-400">
                         <button
                           type="button"
                           onClick={() => setReplyTo(c)}
-                          className="hover:text-orange-400"
+                          className="hover:text-cyan-400"
                         >
                           Reply
                         </button>
@@ -290,14 +287,14 @@ export default function PostCard({ post, onUpdated, onDeleted }) {
                           <button
                             type="button"
                             onClick={() => handleDeleteComment(c.id)}
-                            className="hover:text-red-400"
+                            className="hover:text-rose-400"
                           >
                             Delete
                           </button>
                         )}
                       </div>
                     </div>
-                    <p className="text-zinc-200 text-sm mt-0.5">{c.content}</p>
+                    <p className="text-sm mt-0.5">{c.content}</p>
                   </div>
                 </div>
               ))
@@ -305,9 +302,9 @@ export default function PostCard({ post, onUpdated, onDeleted }) {
           </div>
 
           {replyTo && (
-            <div className="flex items-center justify-between text-xs text-orange-400 bg-orange-500/10 px-3 py-1.5 rounded-lg">
+            <div className="flex items-center justify-between text-xs text-cyan-400 bg-indigo-500/10 px-3 py-1.5 rounded-lg">
               <span>Replying to @{replyTo.author?.username}</span>
-              <button type="button" onClick={() => setReplyTo(null)} className="text-zinc-400 hover:text-white">
+              <button type="button" onClick={() => setReplyTo(null)} className="text-slate-400 hover:text-white">
                 Cancel
               </button>
             </div>

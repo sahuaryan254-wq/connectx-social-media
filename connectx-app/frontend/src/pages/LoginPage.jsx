@@ -29,27 +29,27 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#09090b] flex items-center justify-center px-4">
+    <div className="min-h-screen cx-surface-bg flex items-center justify-center px-4">
       <div className="cx-card max-w-md w-full p-8 space-y-6">
         <div className="text-center space-y-2">
           <Link to="/" className="inline-flex items-center gap-2">
-            <div className="h-10 w-10 rounded-xl bg-orange-500 text-black font-black flex items-center justify-center">
+            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white font-black flex items-center justify-center shadow-md shadow-indigo-500/25">
               CX
             </div>
           </Link>
-          <h1 className="text-2xl font-bold text-white">Welcome back</h1>
-          <p className="text-sm text-zinc-400">Sign in to your ConnectX account</p>
+          <h1 className="text-2xl font-bold">Welcome back</h1>
+          <p className="text-sm text-slate-400">Sign in to your ConnectX account</p>
         </div>
 
         {error && (
-          <div className="rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+          <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-zinc-400">Username or Email</label>
+            <label className="text-xs font-medium text-slate-400">Username or Email</label>
             <input
               type="text"
               required
@@ -61,7 +61,7 @@ export default function LoginPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-zinc-400">Password</label>
+            <label className="text-xs font-medium text-slate-400">Password</label>
             <input
               type="password"
               required
@@ -78,9 +78,9 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <p className="text-center text-sm text-zinc-400">
+        <p className="text-center text-sm text-slate-400">
           Don&apos;t have an account?{" "}
-          <Link to="/register" className="text-orange-500 font-semibold hover:underline">
+          <Link to="/register" className="text-cyan-400 font-semibold hover:underline">
             Create one
           </Link>
         </p>
