@@ -29,11 +29,10 @@ export default function Layout({ children }) {
   };
 
   const navItems = [
-    { to: "/feed", icon: Home, label: "Feed" },
+    { to: "/feed", icon: Home, label: "Home" },
+    { to: "/search", icon: Search, label: "Search" },
     { to: "/explore", icon: Compass, label: "Explore" },
     { to: "/stories", icon: Flame, label: "Stories" },
-    { to: "/search", icon: Search, label: "Search" },
-    { to: "/create", icon: PlusSquare, label: "Create" },
     { to: "/messages", icon: MessageCircle, label: "Messages" },
     {
       to: "/notifications",
@@ -41,6 +40,7 @@ export default function Layout({ children }) {
       label: "Notifications",
       badge: unreadNotifications,
     },
+    { to: "/create", icon: PlusSquare, label: "Create" },
     { to: `/profile/${user?.username}`, icon: User, label: "Profile" },
     { to: "/settings", icon: Settings, label: "Settings" },
   ];
@@ -51,27 +51,27 @@ export default function Layout({ children }) {
 
   return (
     <div className="min-h-screen cx-surface-bg">
-      {/* Desktop Sidebar */}
+      {/* Instagram-style Left Sidebar */}
       <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 md:left-0 z-30 border-r cx-sidebar-bg px-4 py-6">
         <div className="flex items-center justify-between px-2 mb-8">
           <Link to="/feed" className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-white font-black text-lg shadow-md shadow-indigo-500/25">
+            <div className="h-9 w-9 rounded-xl ig-ring flex items-center justify-center text-white font-black text-base shadow-md">
               CX
             </div>
-            <span className="text-xl font-bold tracking-tight">
-              Connect<span className="text-cyan-400">X</span>
+            <span className="text-xl font-extrabold tracking-tight">
+              Connect<span className="bg-gradient-to-r from-fuchsia-500 to-amber-400 bg-clip-text text-transparent">X</span>
             </span>
           </Link>
           <button
             onClick={toggleTheme}
-            title="Switch Light/Dark Theme"
-            className="p-2 rounded-xl border border-[var(--cx-border)] text-slate-400 hover:text-cyan-400 transition"
+            title="Switch Light / Dark Mode"
+            className="p-2 rounded-xl border border-[var(--cx-border)] text-slate-400 hover:text-rose-400 transition"
           >
             {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
         </div>
 
-        <nav className="flex-1 space-y-1.5">
+        <nav className="flex-1 space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -79,15 +79,15 @@ export default function Layout({ children }) {
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
+                  `flex items-center justify-between px-3.5 py-3 rounded-xl text-[15px] transition group ${
                     isActive
-                      ? "bg-gradient-to-r from-indigo-600 to-cyan-600 text-white font-semibold shadow-md shadow-indigo-500/20"
-                      : "text-slate-400 hover:bg-indigo-500/10 hover:text-indigo-400"
+                      ? "font-bold bg-gradient-to-r from-fuchsia-500/15 to-amber-500/10 text-rose-400"
+                      : "text-slate-400 hover:bg-white/5 hover:text-[var(--cx-text)]"
                   }`
                 }
               >
-                <span className="flex items-center gap-3">
-                  <Icon className="h-5 w-5" />
+                <span className="flex items-center gap-3.5">
+                  <Icon className="h-5 w-5 group-hover:scale-105 transition-transform" />
                   {item.label}
                 </span>
                 {item.badge > 0 && (
@@ -100,10 +100,10 @@ export default function Layout({ children }) {
           })}
         </nav>
 
-        <div className="pt-4 border-t border-[var(--cx-border)] space-y-3">
+        <div className="pt-4 border-t border-[var(--cx-border)] space-y-2">
           <Link
             to={`/profile/${user?.username}`}
-            className="flex items-center gap-3 px-2 py-1.5 rounded-xl hover:bg-indigo-500/10"
+            className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-white/5 transition"
           >
             <Avatar src={user?.avatar} username={user?.username} size="sm" />
             <div className="min-w-0">
@@ -121,11 +121,11 @@ export default function Layout({ children }) {
         </div>
       </aside>
 
-      {/* Main Content Area */}
+      {/* Main Content */}
       <div className="md:pl-64 min-h-screen flex flex-col pb-16 md:pb-0">
-        <header className="md:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 cx-sidebar-bg/95 backdrop-blur border-b">
-          <Link to="/feed" className="text-lg font-bold">
-            Connect<span className="text-cyan-400">X</span>
+        <header className="md:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 cx-sidebar-bg border-b">
+          <Link to="/feed" className="text-lg font-extrabold tracking-tight">
+            Connect<span className="bg-gradient-to-r from-fuchsia-500 to-amber-400 bg-clip-text text-transparent">X</span>
           </Link>
           <div className="flex items-center gap-2">
             <button onClick={toggleTheme} className="p-1.5 text-slate-400">
@@ -139,23 +139,23 @@ export default function Layout({ children }) {
                 </span>
               )}
             </Link>
-            <Link to="/settings" className="p-1.5 text-slate-400">
-              <Settings className="h-5 w-5" />
+            <Link to="/messages" className="p-1.5 text-slate-400">
+              <MessageCircle className="h-5 w-5" />
             </Link>
           </div>
         </header>
 
-        <main className="flex-1 w-full px-4 sm:px-8 py-8">
-          <div className="w-full max-w-5xl mx-auto">{children}</div>
+        <main className="flex-1 w-full px-4 sm:px-8 py-6 sm:py-8 flex justify-center">
+          <div className="w-full max-w-5xl">{children}</div>
         </main>
 
-        {/* Mobile Bottom Nav */}
-        <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 cx-sidebar-bg/95 backdrop-blur border-t flex justify-around py-2">
+        {/* Mobile Instagram Bottom Nav */}
+        <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 cx-sidebar-bg border-t flex justify-around py-2.5">
           {[
             { to: "/feed", icon: Home },
-            { to: "/explore", icon: Compass },
+            { to: "/search", icon: Search },
             { to: "/create", icon: PlusSquare },
-            { to: "/messages", icon: MessageCircle },
+            { to: "/explore", icon: Compass },
             { to: `/profile/${user?.username}`, icon: User },
           ].map((item) => {
             const Icon = item.icon;
@@ -164,7 +164,7 @@ export default function Layout({ children }) {
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `p-2 rounded-xl ${isActive ? "text-cyan-400" : "text-slate-400"}`
+                  `p-2 rounded-xl ${isActive ? "text-rose-500" : "text-slate-400"}`
                 }
               >
                 <Icon className="h-6 w-6" />

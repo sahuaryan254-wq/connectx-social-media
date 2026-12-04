@@ -62,7 +62,7 @@ export default function EditProfilePage() {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">
-          <label className="text-xs text-zinc-400">Display Name</label>
+          <label className="text-xs text-slate-400">Display Name</label>
           <input
             type="text"
             value={form.display_name}
@@ -72,7 +72,7 @@ export default function EditProfilePage() {
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs text-zinc-400">Bio</label>
+          <label className="text-xs text-slate-400">Bio</label>
           <textarea
             rows={3}
             value={form.bio}
@@ -83,7 +83,7 @@ export default function EditProfilePage() {
 
         <div className="grid sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <label className="text-xs text-zinc-400">Location</label>
+            <label className="text-xs text-slate-400">Location</label>
             <input
               type="text"
               value={form.location}
@@ -92,7 +92,7 @@ export default function EditProfilePage() {
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs text-zinc-400">Website</label>
+            <label className="text-xs text-slate-400">Website</label>
             <input
               type="url"
               value={form.website}
@@ -105,7 +105,7 @@ export default function EditProfilePage() {
 
         <div className="grid sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <label className="text-xs text-zinc-400">Profile Picture</label>
+            <label className="text-xs text-slate-400">Profile Picture</label>
             <input
               type="file"
               accept="image/*"
@@ -114,7 +114,7 @@ export default function EditProfilePage() {
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs text-zinc-400">Cover Image</label>
+            <label className="text-xs text-slate-400">Cover Image</label>
             <input
               type="file"
               accept="image/*"
@@ -124,12 +124,12 @@ export default function EditProfilePage() {
           </div>
         </div>
 
-        <label className="flex items-center gap-2 text-sm text-zinc-300">
+        <label className="flex items-center gap-2 text-sm text-slate-300">
           <input
             type="checkbox"
             checked={form.is_private}
             onChange={(e) => setForm({ ...form, is_private: e.target.checked })}
-            className="rounded border-zinc-700 bg-zinc-900 text-orange-500"
+            className="rounded border-slate-600 text-indigo-500"
           />
           Private account (only followers see posts)
         </label>

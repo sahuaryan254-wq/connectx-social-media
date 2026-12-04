@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Bookmark, Edit3, Grid, Link as LinkIcon, List, MapPin, MessageCircle, X } from "lucide-react";
+import { Bookmark, Edit3, Grid, Heart, Link as LinkIcon, List, MapPin, MessageCircle, X } from "lucide-react";
 import { chatApi, followApi, postApi, profileApi } from "../api/endpoints";
 import { useAuth } from "../context/AuthContext";
 import Avatar from "../components/Avatar";
@@ -13,7 +13,8 @@ export default function UserProfilePage() {
   const [profile, setProfile] = useState(null);
   const [posts, setPosts] = useState([]);
   const [savedPosts, setSavedPosts] = useState([]);
-  const [tab, setTab] = useState("posts");
+  const [tab, setTab] = useState("grid");
+  const [selectedPost, setSelectedPost] = useState(null);
   const [modalTitle, setModalTitle] = useState("");
   const [modalUsers, setModalUsers] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
@@ -23,7 +24,7 @@ export default function UserProfilePage() {
 
   useEffect(() => {
     setLoading(true);
-    setTab("posts");
+    setTab("grid");
     Promise.all([profileApi.getByUsername(username), postApi.byUsername(username)])
       .then(([profRes, postsRes]) => {
         setProfile(profRes.data);
@@ -34,7 +35,7 @@ export default function UserProfilePage() {
 
   useEffect(() => {
     if (tab === "saved" && isMe) {
-      postApi.saved().then((res) => setSavedPosts(res.data.results || res.data)).catch(() => { });
+      postApi.saved().then((res) => setSavedPosts(res.data.results || res.data)).catch(() => {});
     }
   }, [tab, isMe]);
 
@@ -63,119 +64,184 @@ export default function UserProfilePage() {
   };
 
   if (loading) {
-    return <div className="cx-card p-8 text-center text-zinc-400">Loading profile...</div>;
+    return <div className="cx-card p-10 text-center text-slate-400">Loading profile...</div>;
   }
 
   if (!profile) {
-    return <div className="cx-card p-8 text-center text-red-400">Profile not found.</div>;
+    return <div className="cx-card p-10 text-center text-rose-400">Profile not found.</div>;
   }
 
-  const mediaItems = posts.flatMap((p) => p.media || []);
+  const mediaPosts = posts.filter((p) => p.media && p.media.length > 0);
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-4xl mx-auto space-y-6">
+      {/* Instagram-style Profile Header */}
       <div className="cx-card overflow-hidden">
-        <div className="h-40 bg-gradient-to-r from-zinc-900 via-orange-950/40 to-zinc-900">
-          {profile.cover_image && (
+        {profile.cover_image && (
+          <div className="h-36 sm:h-44">
             <img src={profile.cover_image} alt="Cover" className="w-full h-full object-cover" />
-          )}
-        </div>
+          </div>
+        )}
 
-        <div className="px-6 pb-6">
-          <div className="flex flex-wrap items-end justify-between gap-4 -mt-10 mb-4">
-            <Avatar src={profile.avatar} username={profile.username} size="xl" />
-            <div className="flex gap-2">
-              {isMe ? (
-                <Link to="/profile/edit" className="cx-btn-secondary">
-                  <Edit3 className="h-4 w-4" /> Edit Profile
-                </Link>
-              ) : (
-                <>
-                  <button
-                    onClick={handleFollow}
-                    className={profile.is_following ? "cx-btn-secondary" : "cx-btn-primary"}
-                  >
-                    {profile.is_following ? "Following" : "Follow"}
-                  </button>
-                  <button onClick={handleMessage} className="cx-btn-secondary">
-                    <MessageCircle className="h-4 w-4" /> Message
-                  </button>
-                </>
-              )}
+        <div className="p-6 sm:p-8 flex flex-col sm:flex-row items-center sm:items-start gap-6 sm:gap-10">
+          <div className="p-1 rounded-full ig-ring shrink-0">
+            <div className="p-1 bg-[var(--cx-card)] rounded-full">
+              <Avatar src={profile.avatar} username={profile.username} size="xl" />
             </div>
           </div>
 
-          <h1 className="text-xl font-bold text-white">{profile.display_name || profile.username}</h1>
-          <p className="text-sm text-zinc-400">@{profile.username}</p>
+          <div className="flex-1 text-center sm:text-left space-y-4 w-full">
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
+              <h1 className="text-xl font-bold">{profile.username}</h1>
+              {isMe ? (
+                <Link to="/profile/edit" className="cx-btn-secondary text-xs py-1.5">
+                  <Edit3 className="h-3.5 w-3.5" /> Edit profile
+                </Link>
+              ) : (
+                <div className="flex gap-2">
+                  <button
+                    onClick={handleFollow}
+                    className={`${profile.is_following ? "cx-btn-secondary" : "cx-btn-primary"} text-xs py-1.5`}
+                  >
+                    {profile.is_following ? "Following" : "Follow"}
+                  </button>
+                  <button onClick={handleMessage} className="cx-btn-secondary text-xs py-1.5">
+                    <MessageCircle className="h-3.5 w-3.5" /> Message
+                  </button>
+                </div>
+              )}
+            </div>
 
-          {profile.bio && <p className="mt-3 text-sm text-zinc-200">{profile.bio}</p>}
-
-          <div className="mt-3 flex flex-wrap gap-4 text-xs text-zinc-400">
-            {profile.location && (
-              <span className="flex items-center gap-1">
-                <MapPin className="h-3.5 w-3.5 text-orange-500" /> {profile.location}
+            <div className="flex justify-center sm:justify-start gap-8 text-sm">
+              <span>
+                <strong className="text-base">{profile.posts_count}</strong>{" "}
+                <span className="text-slate-400">posts</span>
               </span>
-            )}
-            {profile.website && (
-              <a
-                href={profile.website}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-1 text-orange-400 hover:underline"
-              >
-                <LinkIcon className="h-3.5 w-3.5" /> {profile.website}
-              </a>
-            )}
-          </div>
+              <button onClick={() => openFollowModal("followers")} className="hover:underline">
+                <strong className="text-base">{profile.followers_count}</strong>{" "}
+                <span className="text-slate-400">followers</span>
+              </button>
+              <button onClick={() => openFollowModal("following")} className="hover:underline">
+                <strong className="text-base">{profile.following_count}</strong>{" "}
+                <span className="text-slate-400">following</span>
+              </button>
+            </div>
 
-          <div className="mt-5 flex gap-6 border-t border-zinc-800 pt-4 text-sm">
-            <span>
-              <strong className="text-white">{profile.posts_count}</strong>{" "}
-              <span className="text-zinc-400">Posts</span>
-            </span>
-            <button onClick={() => openFollowModal("followers")} className="hover:underline">
-              <strong className="text-white">{profile.followers_count}</strong>{" "}
-              <span className="text-zinc-400">Followers</span>
-            </button>
-            <button onClick={() => openFollowModal("following")} className="hover:underline">
-              <strong className="text-white">{profile.following_count}</strong>{" "}
-              <span className="text-zinc-400">Following</span>
-            </button>
+            <div className="space-y-1">
+              <p className="font-semibold text-sm">{profile.display_name || profile.username}</p>
+              {profile.bio && <p className="text-sm text-slate-300 whitespace-pre-line">{profile.bio}</p>}
+              <div className="flex flex-wrap justify-center sm:justify-start gap-4 text-xs text-slate-400 pt-1">
+                {profile.location && (
+                  <span className="flex items-center gap-1">
+                    <MapPin className="h-3.5 w-3.5 text-rose-400" /> {profile.location}
+                  </span>
+                )}
+                {profile.website && (
+                  <a
+                    href={profile.website}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center gap-1 text-fuchsia-400 font-medium hover:underline"
+                  >
+                    <LinkIcon className="h-3.5 w-3.5" /> {profile.website}
+                  </a>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Profile Tabs */}
-      <div className="flex gap-2 border-b border-zinc-800 pb-2">
+      {/* Centered IG-style Tabs */}
+      <div className="flex justify-center gap-8 border-t border-[var(--cx-border)]">
         <button
-          onClick={() => setTab("posts")}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium ${tab === "posts" ? "bg-orange-500 text-black font-semibold" : "text-zinc-400 hover:text-white"
-            }`}
+          onClick={() => setTab("grid")}
+          className={`flex items-center gap-1.5 py-3 text-xs font-bold uppercase tracking-wider border-t-2 -mt-px transition ${
+            tab === "grid"
+              ? "border-rose-500 text-[var(--cx-text)]"
+              : "border-transparent text-slate-400 hover:text-[var(--cx-text)]"
+          }`}
         >
-          <List className="h-4 w-4" /> Posts
+          <Grid className="h-4 w-4" /> Posts
         </button>
         <button
-          onClick={() => setTab("media")}
-          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium ${tab === "media" ? "bg-orange-500 text-black font-semibold" : "text-zinc-400 hover:text-white"
-            }`}
+          onClick={() => setTab("feed")}
+          className={`flex items-center gap-1.5 py-3 text-xs font-bold uppercase tracking-wider border-t-2 -mt-px transition ${
+            tab === "feed"
+              ? "border-rose-500 text-[var(--cx-text)]"
+              : "border-transparent text-slate-400 hover:text-[var(--cx-text)]"
+          }`}
         >
-          <Grid className="h-4 w-4" /> Media ({mediaItems.length})
+          <List className="h-4 w-4" /> Feed
         </button>
         {isMe && (
           <button
             onClick={() => setTab("saved")}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium ${tab === "saved" ? "bg-orange-500 text-black font-semibold" : "text-zinc-400 hover:text-white"
-              }`}
+            className={`flex items-center gap-1.5 py-3 text-xs font-bold uppercase tracking-wider border-t-2 -mt-px transition ${
+              tab === "saved"
+                ? "border-rose-500 text-[var(--cx-text)]"
+                : "border-transparent text-slate-400 hover:text-[var(--cx-text)]"
+            }`}
           >
             <Bookmark className="h-4 w-4" /> Saved
           </button>
         )}
       </div>
 
-      {tab === "posts" && (
-        <div className="space-y-4">
+      {/* Tab Content */}
+      {tab === "grid" && (
+        mediaPosts.length === 0 ? (
+          posts.length === 0 ? (
+            <div className="cx-card p-10 text-center text-slate-400">No posts yet.</div>
+          ) : (
+            <div className="max-w-xl mx-auto space-y-4">
+              {posts.map((post) => (
+                <PostCard
+                  key={post.id}
+                  post={post}
+                  onDeleted={(id) => setPosts((prev) => prev.filter((p) => p.id !== id))}
+                />
+              ))}
+            </div>
+          )
+        ) : (
+          <div className="grid grid-cols-3 gap-1 sm:gap-3">
+            {mediaPosts.map((post) => {
+              const first = post.media[0];
+              return (
+                <button
+                  key={post.id}
+                  onClick={() => setSelectedPost(post)}
+                  className="group relative aspect-square overflow-hidden rounded-lg sm:rounded-xl bg-black border border-[var(--cx-border)]"
+                >
+                  {first.media_type === "video" ? (
+                    <video src={first.url} className="h-full w-full object-cover" />
+                  ) : (
+                    <img
+                      src={first.url}
+                      alt={post.caption || "Post"}
+                      className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-4 text-white font-bold text-sm">
+                    <span className="flex items-center gap-1">
+                      <Heart className="h-4 w-4 fill-white" /> {post.likes_count}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <MessageCircle className="h-4 w-4 fill-white" /> {post.comments_count}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )
+      )}
+
+      {tab === "feed" && (
+        <div className="max-w-xl mx-auto space-y-4">
           {posts.length === 0 ? (
-            <div className="cx-card p-8 text-center text-zinc-500">No posts published yet.</div>
+            <div className="cx-card p-10 text-center text-slate-400">No posts published yet.</div>
           ) : (
             posts.map((post) => (
               <PostCard
@@ -188,61 +254,62 @@ export default function UserProfilePage() {
         </div>
       )}
 
-      {tab === "media" && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          {mediaItems.length === 0 ? (
-            <div className="col-span-full cx-card p-8 text-center text-zinc-500">No media uploads yet.</div>
-          ) : (
-            mediaItems.map((m) =>
-              m.media_type === "video" ? (
-                <video key={m.id} src={m.url} controls className="aspect-square w-full rounded-xl bg-black object-cover" />
-              ) : (
-                <img
-                  key={m.id}
-                  src={m.url}
-                  alt="Media"
-                  className="aspect-square w-full rounded-xl object-cover border border-zinc-800"
-                />
-              )
-            )
-          )}
-        </div>
-      )}
-
       {tab === "saved" && (
-        <div className="space-y-4">
+        <div className="max-w-xl mx-auto space-y-4">
           {savedPosts.length === 0 ? (
-            <div className="cx-card p-8 text-center text-zinc-500">No saved posts yet.</div>
+            <div className="cx-card p-10 text-center text-slate-400">No saved posts yet.</div>
           ) : (
             savedPosts.map((post) => <PostCard key={post.id} post={post} />)
           )}
         </div>
       )}
 
+      {/* Post Modal */}
+      {selectedPost && (
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="relative max-w-xl w-full">
+            <button
+              onClick={() => setSelectedPost(null)}
+              className="absolute -top-10 right-0 text-white hover:text-rose-400"
+            >
+              <X className="h-6 w-6" />
+            </button>
+            <PostCard
+              post={selectedPost}
+              onDeleted={(id) => {
+                setPosts((prev) => prev.filter((p) => p.id !== id));
+                setSelectedPost(null);
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Followers / Following Modal */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
           <div className="cx-card max-w-md w-full p-5 space-y-4 max-h-[75vh] flex flex-col">
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-lg">{modalTitle}</h3>
-              <button onClick={() => setModalOpen(false)} className="text-zinc-400 hover:text-white">
+              <button onClick={() => setModalOpen(false)} className="text-slate-400 hover:text-white">
                 <X className="h-5 w-5" />
               </button>
             </div>
             <div className="overflow-y-auto space-y-3">
               {modalUsers.length === 0 ? (
-                <p className="text-sm text-zinc-500">No users to show.</p>
+                <p className="text-sm text-slate-400">No users to show.</p>
               ) : (
                 modalUsers.map((u) => (
                   <Link
                     key={u.id}
                     to={`/profile/${u.username}`}
                     onClick={() => setModalOpen(false)}
-                    className="flex items-center gap-3 p-2 rounded-xl hover:bg-zinc-900"
+                    className="flex items-center gap-3 p-2 rounded-xl hover:bg-white/5"
                   >
                     <Avatar src={u.avatar} username={u.username} size="sm" />
                     <div>
                       <p className="text-sm font-semibold">{u.display_name || u.username}</p>
-                      <p className="text-xs text-zinc-400">@{u.username}</p>
+                      <p className="text-xs text-slate-400">@{u.username}</p>
                     </div>
                   </Link>
                 ))

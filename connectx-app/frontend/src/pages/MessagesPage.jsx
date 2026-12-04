@@ -98,7 +98,7 @@ export default function MessagesPage() {
     <div className="grid md:grid-cols-3 gap-4 h-[calc(100vh-140px)] min-h-[500px]">
       <div className="cx-card p-4 flex flex-col gap-3">
         <div className="flex items-center gap-2 font-bold">
-          <MessageCircle className="h-5 w-5 text-orange-500" />
+          <MessageCircle className="h-5 w-5 text-cyan-400" />
           <span>Direct Messages</span>
         </div>
 
@@ -121,18 +121,20 @@ export default function MessagesPage() {
               key={c.id}
               onClick={() => setSelected(c)}
               className={`w-full flex items-center gap-3 p-2.5 rounded-xl text-left transition ${
-                selected?.id === c.id ? "bg-orange-500/20 border border-orange-500/40" : "hover:bg-zinc-900"
+                selected?.id === c.id
+                  ? "bg-indigo-500/20 border border-indigo-500/50"
+                  : "hover:bg-indigo-500/10"
               }`}
             >
               <Avatar src={c.other_user?.avatar} username={c.other_user?.username} size="sm" />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold truncate">@{c.other_user?.username}</p>
-                <p className="text-xs text-zinc-400 truncate">
+                <p className="text-xs text-slate-400 truncate">
                   {c.last_message?.content || "No messages yet"}
                 </p>
               </div>
               {c.unread_count > 0 && (
-                <span className="rounded-full bg-orange-500 text-black text-[10px] font-bold px-2 py-0.5">
+                <span className="rounded-full bg-cyan-400 text-slate-950 text-[10px] font-bold px-2 py-0.5">
                   {c.unread_count}
                 </span>
               )}
@@ -144,16 +146,16 @@ export default function MessagesPage() {
       <div className="md:col-span-2 cx-card flex flex-col overflow-hidden">
         {selected ? (
           <>
-            <div className="px-5 py-3.5 border-b border-zinc-800 flex items-center justify-between">
+            <div className="px-5 py-3.5 border-b border-[var(--cx-border)] flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <Avatar src={selected.other_user?.avatar} username={selected.other_user?.username} size="sm" />
                 <div>
                   <p className="font-semibold text-sm">
                     {selected.other_user?.display_name || selected.other_user?.username}
                   </p>
-                  <p className="text-xs text-zinc-400">
+                  <p className="text-xs text-slate-400">
                     {typingUser ? (
-                      <span className="text-orange-400 animate-pulse">@{typingUser} is typing...</span>
+                      <span className="text-cyan-400 animate-pulse">@{typingUser} is typing...</span>
                     ) : (
                       `@${selected.other_user?.username}`
                     )}
@@ -169,7 +171,9 @@ export default function MessagesPage() {
                   <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
                     <div
                       className={`max-w-[75%] rounded-2xl px-4 py-2.5 text-sm ${
-                        mine ? "bg-orange-500 text-black font-medium" : "bg-zinc-900 text-zinc-100"
+                        mine
+                          ? "bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-medium"
+                          : "bg-[var(--cx-input)] border border-[var(--cx-border)]"
                       }`}
                     >
                       <p>{m.content}</p>
@@ -180,7 +184,7 @@ export default function MessagesPage() {
               <div ref={bottomRef} />
             </div>
 
-            <form onSubmit={handleSend} className="p-4 border-t border-zinc-800 flex gap-2">
+            <form onSubmit={handleSend} className="p-4 border-t border-[var(--cx-border)] flex gap-2">
               <input
                 type="text"
                 value={text}
@@ -194,7 +198,7 @@ export default function MessagesPage() {
             </form>
           </>
         ) : (
-          <div className="flex-1 flex items-center justify-center text-zinc-500 text-sm">
+          <div className="flex-1 flex items-center justify-center text-slate-400 text-sm">
             Select or start a conversation
           </div>
         )}

@@ -66,10 +66,10 @@ export default function StoriesPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <Flame className="h-6 w-6 text-orange-500" />
+        <Flame className="h-6 w-6 text-cyan-400" />
         <div>
           <h1 className="text-xl font-bold">Stories</h1>
-          <p className="text-xs text-zinc-400">Ephemeral 24-hour photo & video moments</p>
+          <p className="text-xs text-slate-400">Ephemeral 24-hour photo & video moments</p>
         </div>
       </div>
 
@@ -96,22 +96,24 @@ export default function StoriesPage() {
 
       <div className="grid md:grid-cols-3 gap-6">
         <div className="cx-card p-4 space-y-2 max-h-[480px] overflow-y-auto">
-          <h2 className="text-xs font-bold uppercase text-zinc-400 px-2">Active Stories</h2>
+          <h2 className="text-xs font-bold uppercase text-slate-400 px-2">Active Stories</h2>
           {stories.length === 0 ? (
-            <p className="text-xs text-zinc-500 p-2">No active stories right now.</p>
+            <p className="text-xs text-slate-400 p-2">No active stories right now.</p>
           ) : (
             stories.map((s) => (
               <button
                 key={s.id}
                 onClick={() => handleOpenStory(s)}
                 className={`w-full flex items-center gap-3 p-2.5 rounded-xl text-left transition ${
-                  activeStory?.id === s.id ? "bg-orange-500/20 border border-orange-500/50" : "hover:bg-zinc-900"
+                  activeStory?.id === s.id
+                    ? "bg-indigo-500/20 border border-indigo-500/50"
+                    : "hover:bg-indigo-500/10"
                 }`}
               >
                 <Avatar src={s.author?.avatar} username={s.author?.username} size="sm" />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold truncate">@{s.author?.username}</p>
-                  <p className="text-xs text-zinc-400 truncate">
+                  <p className="text-xs text-slate-400 truncate">
                     {new Date(s.created_at).toLocaleTimeString()}
                   </p>
                 </div>
@@ -129,13 +131,13 @@ export default function StoriesPage() {
                   <span className="font-semibold text-sm">@{activeStory.author?.username}</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="flex items-center gap-1 text-xs text-zinc-400">
-                    <Eye className="h-4 w-4 text-orange-500" /> {activeStory.views_count} views
+                  <span className="flex items-center gap-1 text-xs text-slate-400">
+                    <Eye className="h-4 w-4 text-cyan-400" /> {activeStory.views_count} views
                   </span>
                   {activeStory.author?.id === user?.id && (
                     <button
                       onClick={() => handleDelete(activeStory.id)}
-                      className="text-zinc-400 hover:text-red-400"
+                      className="text-slate-400 hover:text-rose-400"
                       title="Delete story"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -160,11 +162,11 @@ export default function StoriesPage() {
               )}
 
               {activeStory.caption && (
-                <p className="text-sm text-zinc-200 text-center">{activeStory.caption}</p>
+                <p className="text-sm text-center">{activeStory.caption}</p>
               )}
             </div>
           ) : (
-            <p className="text-zinc-500 text-sm">Select a story to view</p>
+            <p className="text-slate-400 text-sm">Select a story to view</p>
           )}
         </div>
       </div>

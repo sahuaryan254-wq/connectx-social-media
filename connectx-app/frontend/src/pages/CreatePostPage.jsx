@@ -52,7 +52,7 @@ export default function CreatePostPage() {
       <h1 className="text-xl font-bold">Create Post</h1>
 
       {error && (
-        <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-300">
+        <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-sm text-rose-300">
           {error}
         </div>
       )}
@@ -62,13 +62,13 @@ export default function CreatePostPage() {
           rows={4}
           value={caption}
           onChange={(e) => setCaption(e.target.value)}
-          placeholder="What's happening on ConnectX?"
+          placeholder="What's happening on ConnectX? Use #hashtags..."
           className="cx-input"
         />
 
         <div className="flex flex-wrap items-center justify-between gap-4">
           <label className="cx-btn-secondary cursor-pointer">
-            <ImagePlus className="h-4 w-4 text-orange-500" />
+            <ImagePlus className="h-4 w-4 text-cyan-400" />
             Add Images / Videos
             <input
               type="file"
@@ -99,7 +99,7 @@ export default function CreatePostPage() {
                   key={p.url}
                   src={p.url}
                   alt={p.name}
-                  className="rounded-xl max-h-64 w-full object-cover border border-zinc-800"
+                  className="rounded-xl max-h-64 w-full object-cover border border-[var(--cx-border)]"
                 />
               )
             )}

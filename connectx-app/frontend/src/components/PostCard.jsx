@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Bookmark, Heart, MessageSquare, Pencil, Share2, Trash2 } from "lucide-react";
+import { Bookmark, Heart, MessageCircle, MoreHorizontal, Pencil, Send, Trash2 } from "lucide-react";
 import { postApi } from "../api/endpoints";
 import { useAuth } from "../context/AuthContext";
 import Avatar from "./Avatar";
@@ -15,7 +15,7 @@ function renderCaptionWithHashtags(text) {
         <Link
           key={idx}
           to={`/explore?hashtag=${encodeURIComponent(tag)}`}
-          className="text-cyan-400 hover:underline font-medium"
+          className="text-fuchsia-400 hover:underline font-medium"
         >
           {part}
         </Link>
@@ -29,8 +29,10 @@ export default function PostCard({ post, onUpdated, onDeleted }) {
   const { user } = useAuth();
   const [liked, setLiked] = useState(post.is_liked);
   const [likesCount, setLikesCount] = useState(post.likes_count);
+  const [heartBurst, setHeartBurst] = useState(false);
   const [saved, setSaved] = useState(Boolean(post.is_saved));
   const [caption, setCaption] = useState(post.caption || "");
+  const [menuOpen, setMenuOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [editCaption, setEditCaption] = useState(post.caption || "");
   const [commentsOpen, setCommentsOpen] = useState(false);
@@ -47,6 +49,14 @@ export default function PostCard({ post, onUpdated, onDeleted }) {
       setLikesCount(res.data.likes_count);
     } catch {
       // ignore
+    }
+  };
+
+  const handleDoubleTap = async () => {
+    setHeartBurst(true);
+    setTimeout(() => setHeartBurst(false), 750);
+    if (!liked) {
+      await handleToggleLike();
     }
   };
 
@@ -93,6 +103,7 @@ export default function PostCard({ post, onUpdated, onDeleted }) {
       setCommentsCount((c) => c + 1);
       setCommentText("");
       setReplyTo(null);
+      if (!commentsOpen) setCommentsOpen(true);
     } finally {
       setBusy(false);
     }
@@ -131,199 +142,257 @@ export default function PostCard({ post, onUpdated, onDeleted }) {
   const isOwner = user?.id === post.author?.id;
 
   return (
-    <article className="cx-card p-5 space-y-4">
-      <div className="flex items-center justify-between">
+    <article className="cx-card overflow-hidden">
+      {/* IG Post Header */}
+      <div className="flex items-center justify-between px-4 py-3">
         <Link to={`/profile/${post.author?.username}`} className="flex items-center gap-3">
-          <Avatar src={post.author?.avatar} username={post.author?.username} />
+          <div className="p-[2px] rounded-full ig-ring">
+            <div className="p-[1.5px] bg-[var(--cx-card)] rounded-full">
+              <Avatar src={post.author?.avatar} username={post.author?.username} size="sm" />
+            </div>
+          </div>
           <div>
-            <p className="text-sm font-semibold hover:text-cyan-400">
-              {post.author?.display_name || post.author?.username}
+            <p className="text-sm font-semibold leading-tight hover:text-rose-400">
+              {post.author?.username}
             </p>
-            <p className="text-xs text-slate-400">
-              @{post.author?.username} · {new Date(post.created_at).toLocaleString()}
+            <p className="text-[11px] text-slate-400">
+              {new Date(post.created_at).toLocaleDateString()} ·{" "}
+              {new Date(post.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
             </p>
           </div>
         </Link>
 
         {isOwner && (
-          <div className="flex items-center gap-1">
+          <div className="relative">
             <button
-              onClick={() => {
-                setEditCaption(caption);
-                setEditing((v) => !v);
-              }}
-              title="Edit post"
-              className="p-2 text-slate-400 hover:text-cyan-400 rounded-lg hover:bg-indigo-500/10"
+              onClick={() => setMenuOpen((o) => !o)}
+              className="p-1.5 rounded-full text-slate-400 hover:bg-white/10"
             >
-              <Pencil className="h-4 w-4" />
+              <MoreHorizontal className="h-5 w-5" />
             </button>
-            <button
-              onClick={handleDelete}
-              title="Delete post"
-              className="p-2 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-rose-500/10"
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
+            {menuOpen && (
+              <div className="absolute right-0 mt-1 w-36 cx-card py-1.5 z-20 shadow-xl">
+                <button
+                  onClick={() => {
+                    setEditCaption(caption);
+                    setEditing(true);
+                    setMenuOpen(false);
+                  }}
+                  className="w-full px-3 py-2 text-left text-xs flex items-center gap-2 hover:bg-white/5"
+                >
+                  <Pencil className="h-3.5 w-3.5 text-amber-400" /> Edit caption
+                </button>
+                <button
+                  onClick={handleDelete}
+                  className="w-full px-3 py-2 text-left text-xs text-rose-400 flex items-center gap-2 hover:bg-rose-500/10"
+                >
+                  <Trash2 className="h-3.5 w-3.5" /> Delete post
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>
 
-      {editing ? (
-        <form onSubmit={handleSaveEdit} className="space-y-2">
-          <textarea
-            rows={3}
-            value={editCaption}
-            onChange={(e) => setEditCaption(e.target.value)}
-            className="cx-input"
-          />
-          <div className="flex gap-2 justify-end">
-            <button type="button" onClick={() => setEditing(false)} className="cx-btn-secondary text-xs">
-              Cancel
-            </button>
-            <button type="submit" className="cx-btn-primary text-xs">
-              Save
-            </button>
-          </div>
-        </form>
-      ) : (
-        caption && <p className="text-sm whitespace-pre-line">{renderCaptionWithHashtags(caption)}</p>
-      )}
-
-      {post.shared_post_detail && (
-        <div className="rounded-xl border border-[var(--cx-border)] bg-[var(--cx-input)] p-3.5 space-y-2">
-          <p className="text-xs text-cyan-400 font-semibold">
-            Reposted from @{post.shared_post_detail.author?.username}
-          </p>
-          <p className="text-sm text-slate-300">{post.shared_post_detail.caption}</p>
-        </div>
-      )}
-
+      {/* IG Media Surface with Double-Tap Like */}
       {post.media?.length > 0 && (
-        <div className="grid gap-2">
+        <div
+          onDoubleClick={handleDoubleTap}
+          className="relative bg-black select-none cursor-pointer"
+        >
           {post.media.map((m) =>
             m.media_type === "video" ? (
               <video
                 key={m.id}
                 src={m.url}
                 controls
-                className="w-full max-h-[480px] rounded-xl bg-black object-contain"
+                className="w-full max-h-[560px] object-contain mx-auto"
               />
             ) : (
               <img
                 key={m.id}
                 src={m.url}
                 alt="Post media"
-                className="w-full max-h-[520px] rounded-xl object-cover border border-[var(--cx-border)]"
+                className="w-full max-h-[580px] object-cover"
               />
             )
           )}
-        </div>
-      )}
 
-      <div className="flex items-center justify-between pt-2 border-t border-[var(--cx-border)] text-sm">
-        <div className="flex items-center gap-6">
-          <button
-            onClick={handleToggleLike}
-            className={`flex items-center gap-1.5 transition ${
-              liked ? "text-rose-500 font-semibold" : "text-slate-400 hover:text-rose-400"
-            }`}
-          >
-            <Heart className={`h-5 w-5 ${liked ? "fill-rose-500" : ""}`} />
-            <span>{likesCount}</span>
-          </button>
-
-          <button
-            onClick={loadComments}
-            className="flex items-center gap-1.5 text-slate-400 hover:text-indigo-400 transition"
-          >
-            <MessageSquare className="h-5 w-5" />
-            <span>{commentsCount}</span>
-          </button>
-
-          <button
-            onClick={handleShare}
-            className="flex items-center gap-1.5 text-slate-400 hover:text-cyan-400 transition"
-          >
-            <Share2 className="h-5 w-5" />
-            <span>{post.shares_count || 0}</span>
-          </button>
-        </div>
-
-        <button
-          onClick={handleToggleSave}
-          title={saved ? "Unsave post" : "Save post"}
-          className={`transition ${saved ? "text-cyan-400" : "text-slate-400 hover:text-cyan-400"}`}
-        >
-          <Bookmark className={`h-5 w-5 ${saved ? "fill-cyan-400" : ""}`} />
-        </button>
-      </div>
-
-      {commentsOpen && (
-        <div className="pt-3 border-t border-[var(--cx-border)] space-y-3">
-          <div className="space-y-2 max-h-60 overflow-y-auto">
-            {comments.length === 0 ? (
-              <p className="text-xs text-slate-400">No comments yet. Start the conversation!</p>
-            ) : (
-              comments.map((c) => (
-                <div key={c.id} className={`flex gap-2.5 text-sm ${c.parent ? "pl-8" : ""}`}>
-                  <Avatar src={c.author?.avatar} username={c.author?.username} size="sm" />
-                  <div className="bg-[var(--cx-input)] border border-[var(--cx-border)] rounded-xl px-3 py-2 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <Link
-                        to={`/profile/${c.author?.username}`}
-                        className="font-semibold text-xs text-cyan-400 hover:underline"
-                      >
-                        @{c.author?.username}
-                      </Link>
-                      <div className="flex items-center gap-2 text-[11px] text-slate-400">
-                        <button
-                          type="button"
-                          onClick={() => setReplyTo(c)}
-                          className="hover:text-cyan-400"
-                        >
-                          Reply
-                        </button>
-                        {c.author?.id === user?.id && (
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteComment(c.id)}
-                            className="hover:text-rose-400"
-                          >
-                            Delete
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                    <p className="text-sm mt-0.5">{c.content}</p>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-
-          {replyTo && (
-            <div className="flex items-center justify-between text-xs text-cyan-400 bg-indigo-500/10 px-3 py-1.5 rounded-lg">
-              <span>Replying to @{replyTo.author?.username}</span>
-              <button type="button" onClick={() => setReplyTo(null)} className="text-slate-400 hover:text-white">
-                Cancel
-              </button>
+          {heartBurst && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <Heart className="h-24 w-24 text-white fill-rose-500 drop-shadow-2xl animate-heart-pop" />
             </div>
           )}
-
-          <form onSubmit={handleAddComment} className="flex gap-2">
-            <input
-              type="text"
-              value={commentText}
-              onChange={(e) => setCommentText(e.target.value)}
-              placeholder={replyTo ? `Reply to @${replyTo.author?.username}...` : "Write a comment..."}
-              className="cx-input"
-            />
-            <button type="submit" disabled={busy} className="cx-btn-primary shrink-0">
-              Post
-            </button>
-          </form>
         </div>
       )}
+
+      {/* Body & Actions */}
+      <div className="px-4 py-3 space-y-2.5">
+        {/* Text-only caption if no media */}
+        {(!post.media || post.media.length === 0) && !editing && caption && (
+          <p className="text-[15px] leading-relaxed py-1 whitespace-pre-line">
+            {renderCaptionWithHashtags(caption)}
+          </p>
+        )}
+
+        {post.shared_post_detail && (
+          <div className="rounded-xl border border-[var(--cx-border)] bg-[var(--cx-input)] p-3 space-y-1">
+            <p className="text-xs text-fuchsia-400 font-semibold">
+              Reposted from @{post.shared_post_detail.author?.username}
+            </p>
+            <p className="text-sm text-slate-300">{post.shared_post_detail.caption}</p>
+          </div>
+        )}
+
+        {/* IG Icon Bar */}
+        <div className="flex items-center justify-between pt-1">
+          <div className="flex items-center gap-4">
+            <button
+              onClick={handleToggleLike}
+              className={`transition-transform active:scale-125 ${
+                liked ? "text-rose-500" : "hover:text-slate-400"
+              }`}
+              title="Like"
+            >
+              <Heart className={`h-6 w-6 ${liked ? "fill-rose-500" : ""}`} />
+            </button>
+
+            <button
+              onClick={loadComments}
+              className="hover:text-slate-400 transition"
+              title="Comments"
+            >
+              <MessageCircle className="h-6 w-6" />
+            </button>
+
+            <button
+              onClick={handleShare}
+              className="hover:text-slate-400 transition flex items-center gap-1 text-xs"
+              title="Share / Repost"
+            >
+              <Send className="h-6 w-6" />
+              {post.shares_count > 0 && <span>{post.shares_count}</span>}
+            </button>
+          </div>
+
+          <button
+            onClick={handleToggleSave}
+            className={`transition-transform active:scale-110 ${
+              saved ? "text-amber-400" : "hover:text-slate-400"
+            }`}
+            title={saved ? "Unsave" : "Save"}
+          >
+            <Bookmark className={`h-6 w-6 ${saved ? "fill-amber-400" : ""}`} />
+          </button>
+        </div>
+
+        {/* Likes Count */}
+        <p className="text-sm font-bold">
+          {likesCount} {likesCount === 1 ? "like" : "likes"}
+        </p>
+
+        {/* Editing Form */}
+        {editing ? (
+          <form onSubmit={handleSaveEdit} className="space-y-2">
+            <textarea
+              rows={2}
+              value={editCaption}
+              onChange={(e) => setEditCaption(e.target.value)}
+              className="cx-input"
+            />
+            <div className="flex gap-2 justify-end">
+              <button type="button" onClick={() => setEditing(false)} className="cx-btn-secondary text-xs">
+                Cancel
+              </button>
+              <button type="submit" className="cx-btn-primary text-xs">
+                Save
+              </button>
+            </div>
+          </form>
+        ) : (
+          post.media?.length > 0 &&
+          caption && (
+            <p className="text-sm leading-snug">
+              <Link to={`/profile/${post.author?.username}`} className="font-bold mr-2 hover:underline">
+                {post.author?.username}
+              </Link>
+              {renderCaptionWithHashtags(caption)}
+            </p>
+          )
+        )}
+
+        {/* View Comments Trigger */}
+        {commentsCount > 0 && !commentsOpen && (
+          <button onClick={loadComments} className="text-xs text-slate-400 hover:text-slate-200">
+            View all {commentsCount} comments
+          </button>
+        )}
+
+        {/* Comments List */}
+        {commentsOpen && (
+          <div className="space-y-2 max-h-52 overflow-y-auto pt-1">
+            {comments.map((c) => (
+              <div key={c.id} className={`flex items-start gap-2 text-sm ${c.parent ? "pl-6" : ""}`}>
+                <Avatar src={c.author?.avatar} username={c.author?.username} size="sm" />
+                <div className="flex-1 min-w-0">
+                  <p className="leading-snug">
+                    <Link to={`/profile/${c.author?.username}`} className="font-bold mr-1.5 hover:underline">
+                      {c.author?.username}
+                    </Link>
+                    <span>{c.content}</span>
+                  </p>
+                  <div className="flex items-center gap-3 text-[11px] text-slate-400 mt-0.5">
+                    <button type="button" onClick={() => setReplyTo(c)} className="hover:text-fuchsia-400">
+                      Reply
+                    </button>
+                    {c.author?.id === user?.id && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteComment(c.id)}
+                        className="hover:text-rose-400"
+                      >
+                        Delete
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {replyTo && (
+          <div className="flex items-center justify-between text-xs text-fuchsia-400 bg-fuchsia-500/10 px-3 py-1 rounded-lg">
+            <span>Replying to @{replyTo.author?.username}</span>
+            <button type="button" onClick={() => setReplyTo(null)} className="text-slate-400">
+              Cancel
+            </button>
+          </div>
+        )}
+
+        {/* Inline IG Add Comment Bar */}
+        <form
+          onSubmit={handleAddComment}
+          className="flex items-center gap-2 pt-2 border-t border-[var(--cx-border)]"
+        >
+          <input
+            type="text"
+            value={commentText}
+            onChange={(e) => setCommentText(e.target.value)}
+            placeholder={replyTo ? `Reply to @${replyTo.author?.username}...` : "Add a comment..."}
+            className="flex-1 bg-transparent text-sm focus:outline-none placeholder-slate-400"
+          />
+          {commentText.trim() && (
+            <button
+              type="submit"
+              disabled={busy}
+              className="text-sm font-bold text-rose-400 hover:text-rose-300"
+            >
+              Post
+            </button>
+          )}
+        </form>
+      </div>
     </article>
   );
 }

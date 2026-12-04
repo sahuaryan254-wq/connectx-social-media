@@ -38,16 +38,16 @@ export default function AdminDashboardPage() {
   };
 
   if (error) {
-    return <div className="cx-card p-8 text-center text-red-400">{error}</div>;
+    return <div className="cx-card p-8 text-center text-rose-400">{error}</div>;
   }
 
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <ShieldCheck className="h-6 w-6 text-orange-500" />
+        <ShieldCheck className="h-6 w-6 text-cyan-400" />
         <div>
           <h1 className="text-xl font-bold">Admin Dashboard</h1>
-          <p className="text-xs text-zinc-400">Platform metrics, user management & post moderation</p>
+          <p className="text-xs text-slate-400">Platform metrics, user management & post moderation</p>
         </div>
       </div>
 
@@ -62,17 +62,17 @@ export default function AdminDashboardPage() {
             { label: "Active/All Stories", value: stats.total_stories },
           ].map((item) => (
             <div key={item.label} className="cx-card p-4">
-              <p className="text-xs text-zinc-400">{item.label}</p>
-              <p className="text-2xl font-extrabold text-orange-500 mt-1">{item.value}</p>
+              <p className="text-xs text-slate-400">{item.label}</p>
+              <p className="text-2xl font-extrabold text-cyan-400 mt-1">{item.value}</p>
             </div>
           ))}
         </div>
       )}
 
       <div className="cx-card overflow-x-auto">
-        <div className="px-4 py-3 border-b border-zinc-800 font-semibold text-sm">Users</div>
+        <div className="px-4 py-3 border-b border-[var(--cx-border)] font-semibold text-sm">Users</div>
         <table className="w-full text-sm text-left">
-          <thead className="border-b border-zinc-800 text-xs uppercase text-zinc-400">
+          <thead className="border-b border-[var(--cx-border)] text-xs uppercase text-slate-400">
             <tr>
               <th className="px-4 py-3">User</th>
               <th className="px-4 py-3">Role</th>
@@ -82,30 +82,27 @@ export default function AdminDashboardPage() {
               <th className="px-4 py-3">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-800/70">
+          <tbody className="divide-y divide-[var(--cx-border)]">
             {users.map((u) => (
               <tr key={u.id}>
                 <td className="px-4 py-3">
                   <p className="font-semibold">@{u.username}</p>
-                  <p className="text-xs text-zinc-400">{u.email}</p>
+                  <p className="text-xs text-slate-400">{u.email}</p>
                 </td>
-                <td className="px-4 py-3 text-orange-400">{u.role}</td>
+                <td className="px-4 py-3 text-cyan-400">{u.role}</td>
                 <td className="px-4 py-3">{u.posts_count}</td>
                 <td className="px-4 py-3">{u.followers_count}</td>
                 <td className="px-4 py-3">
                   <span
                     className={`px-2 py-0.5 rounded-full text-xs ${
-                      u.is_active ? "bg-emerald-500/20 text-emerald-400" : "bg-red-500/20 text-red-400"
+                      u.is_active ? "bg-emerald-500/20 text-emerald-400" : "bg-rose-500/20 text-rose-400"
                     }`}
                   >
                     {u.is_active ? "Active" : "Suspended"}
                   </span>
                 </td>
                 <td className="px-4 py-3">
-                  <button
-                    onClick={() => toggleActive(u)}
-                    className="text-xs text-orange-400 hover:underline"
-                  >
+                  <button onClick={() => toggleActive(u)} className="text-xs text-cyan-400 hover:underline">
                     {u.is_active ? "Suspend" : "Activate"}
                   </button>
                 </td>
@@ -116,9 +113,11 @@ export default function AdminDashboardPage() {
       </div>
 
       <div className="cx-card overflow-x-auto">
-        <div className="px-4 py-3 border-b border-zinc-800 font-semibold text-sm">Recent Posts Moderation</div>
+        <div className="px-4 py-3 border-b border-[var(--cx-border)] font-semibold text-sm">
+          Recent Posts Moderation
+        </div>
         <table className="w-full text-sm text-left">
-          <thead className="border-b border-zinc-800 text-xs uppercase text-zinc-400">
+          <thead className="border-b border-[var(--cx-border)] text-xs uppercase text-slate-400">
             <tr>
               <th className="px-4 py-3">Author</th>
               <th className="px-4 py-3">Caption</th>
@@ -126,16 +125,16 @@ export default function AdminDashboardPage() {
               <th className="px-4 py-3">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-800/70">
+          <tbody className="divide-y divide-[var(--cx-border)]">
             {posts.map((p) => (
               <tr key={p.id}>
                 <td className="px-4 py-3 font-semibold">@{p.author?.username}</td>
-                <td className="px-4 py-3 max-w-md truncate text-zinc-300">{p.caption || "(media post)"}</td>
+                <td className="px-4 py-3 max-w-md truncate text-slate-300">{p.caption || "(media post)"}</td>
                 <td className="px-4 py-3">{p.likes_count}</td>
                 <td className="px-4 py-3">
                   <button
                     onClick={() => deletePost(p.id)}
-                    className="inline-flex items-center gap-1 text-xs text-red-400 hover:underline"
+                    className="inline-flex items-center gap-1 text-xs text-rose-400 hover:underline"
                   >
                     <Trash2 className="h-3.5 w-3.5" /> Remove
                   </button>

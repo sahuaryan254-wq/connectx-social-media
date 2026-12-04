@@ -44,7 +44,7 @@ export default function RegisterPage() {
       <div className="cx-card max-w-md w-full p-8 space-y-6">
         <div className="text-center space-y-2">
           <Link to="/" className="inline-flex items-center gap-2">
-            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 text-white font-black flex items-center justify-center shadow-md shadow-indigo-500/25">
+            <div className="h-11 w-11 rounded-2xl ig-ring text-white font-black flex items-center justify-center shadow-lg">
               CX
             </div>
           </Link>

@@ -65,25 +65,26 @@ export default function HomeFeedPage() {
   };
 
   return (
-    <div className="grid lg:grid-cols-3 gap-6">
-      <div className="lg:col-span-2 space-y-5">
+    <div className="flex flex-col lg:flex-row justify-center gap-8">
+      {/* Center IG Feed Column */}
+      <div className="w-full max-w-[560px] mx-auto lg:mx-0 space-y-5">
         <StoryBar stories={stories} />
 
         <form onSubmit={handleQuickPost} className="cx-card p-4 space-y-3">
-          <div className="flex gap-3">
+          <div className="flex items-start gap-3">
             <Avatar src={user?.avatar} username={user?.username} size="sm" />
             <textarea
               rows={2}
               value={quickCaption}
               onChange={(e) => setQuickCaption(e.target.value)}
-              placeholder="Share something with #hashtags..."
+              placeholder="Write a caption or share a moment with #hashtags..."
               className="cx-input"
             />
           </div>
           <div className="flex items-center justify-between">
             <label className="cx-btn-secondary text-xs cursor-pointer">
-              <ImagePlus className="h-4 w-4 text-cyan-400" />
-              {quickFiles.length > 0 ? `${quickFiles.length} file(s) selected` : "Photo / Video"}
+              <ImagePlus className="h-4 w-4 text-rose-400" />
+              {quickFiles.length > 0 ? `${quickFiles.length} file(s)` : "Photo / Video"}
               <input
                 type="file"
                 multiple
@@ -94,20 +95,20 @@ export default function HomeFeedPage() {
             </label>
             <button type="submit" disabled={posting} className="cx-btn-primary text-xs">
               <Send className="h-3.5 w-3.5" />
-              {posting ? "Posting..." : "Post"}
+              {posting ? "Sharing..." : "Share"}
             </button>
           </div>
         </form>
 
         {loading ? (
-          <div className="cx-card p-8 text-center text-slate-400">Loading your feed...</div>
+          <div className="cx-card p-10 text-center text-slate-400">Loading your feed...</div>
         ) : posts.length === 0 ? (
-          <div className="cx-card p-8 text-center space-y-3">
-            <p className="font-medium">Your feed is quiet right now.</p>
+          <div className="cx-card p-10 text-center space-y-3">
+            <p className="font-semibold text-lg">Welcome to ConnectX</p>
             <p className="text-sm text-slate-400">
-              Follow people or create your first post to light up your timeline.
+              Follow creators or share your first photo/video to see posts here.
             </p>
-            <div className="flex justify-center gap-3">
+            <div className="flex justify-center gap-3 pt-2">
               <Link to="/create" className="cx-btn-primary">
                 Create Post
               </Link>
@@ -142,11 +143,28 @@ export default function HomeFeedPage() {
         )}
       </div>
 
-      <aside className="space-y-4">
-        <div className="cx-card p-5 space-y-4">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-            Suggested Creators
-          </h2>
+      {/* Right IG Rail */}
+      <aside className="hidden lg:block w-80 shrink-0 space-y-5">
+        <div className="flex items-center justify-between px-1">
+          <Link to={`/profile/${user?.username}`} className="flex items-center gap-3 min-w-0">
+            <Avatar src={user?.avatar} username={user?.username} size="md" />
+            <div className="min-w-0">
+              <p className="text-sm font-bold truncate">{user?.username}</p>
+              <p className="text-xs text-slate-400 truncate">{user?.display_name || user?.username}</p>
+            </div>
+          </Link>
+          <Link to={`/profile/${user?.username}`} className="text-xs font-bold text-rose-400 hover:underline">
+            View
+          </Link>
+        </div>
+
+        <div className="cx-card p-4 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-bold text-slate-400">Suggested for you</h2>
+            <Link to="/search" className="text-xs font-semibold hover:text-rose-400">
+              See All
+            </Link>
+          </div>
           {suggested.length === 0 ? (
             <p className="text-xs text-slate-400">No new suggestions right now.</p>
           ) : (
@@ -156,13 +174,15 @@ export default function HomeFeedPage() {
                   <Link to={`/profile/${p.username}`} className="flex items-center gap-2.5 min-w-0">
                     <Avatar src={p.avatar} username={p.username} size="sm" />
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold truncate">{p.display_name || p.username}</p>
-                      <p className="text-xs text-slate-400 truncate">@{p.username}</p>
+                      <p className="text-sm font-semibold truncate">{p.username}</p>
+                      <p className="text-[11px] text-slate-400 truncate">
+                        {p.display_name || "Suggested for you"}
+                      </p>
                     </div>
                   </Link>
                   <button
                     onClick={() => handleFollowToggle(p.username)}
-                    className="rounded-lg bg-indigo-500/15 text-indigo-400 hover:bg-indigo-500 hover:text-white px-3 py-1 text-xs font-semibold transition"
+                    className="text-xs font-bold text-rose-400 hover:text-rose-300"
                   >
                     Follow
                   </button>
@@ -172,19 +192,19 @@ export default function HomeFeedPage() {
           )}
         </div>
 
-        <div className="cx-card p-5 space-y-3">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-            <Hash className="h-4 w-4 text-cyan-400" /> Trending Hashtags
+        <div className="cx-card p-4 space-y-3">
+          <h2 className="text-xs font-bold text-slate-400 flex items-center gap-1.5">
+            <Hash className="h-3.5 w-3.5 text-fuchsia-400" /> Trending Hashtags
           </h2>
           {trending.length === 0 ? (
-            <p className="text-xs text-slate-400">Post with #tags to see trends.</p>
+            <p className="text-xs text-slate-400">Use #hashtags in captions to trend.</p>
           ) : (
             <div className="flex flex-wrap gap-2">
               {trending.map((item) => (
                 <Link
                   key={item.tag}
                   to={`/explore?hashtag=${encodeURIComponent(item.tag)}`}
-                  className="rounded-full border border-[var(--cx-border)] bg-[var(--cx-input)] hover:border-cyan-400 px-3 py-1 text-xs text-cyan-400"
+                  className="rounded-full border border-[var(--cx-border)] bg-[var(--cx-input)] hover:border-fuchsia-400 px-3 py-1 text-xs text-fuchsia-400"
                 >
                   #{item.tag} <span className="text-slate-400">({item.count})</span>
                 </Link>
@@ -192,6 +212,10 @@ export default function HomeFeedPage() {
             </div>
           )}
         </div>
+
+        <p className="text-[11px] text-slate-500 px-1">
+          ConnectX · React · Django Channels · Kubernetes · Argo CD
+        </p>
       </aside>
     </div>
   );

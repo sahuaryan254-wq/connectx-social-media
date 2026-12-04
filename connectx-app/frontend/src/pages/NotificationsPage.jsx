@@ -38,18 +38,18 @@ export default function NotificationsPage() {
     <div className="space-y-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Bell className="h-6 w-6 text-orange-500" />
+          <Bell className="h-6 w-6 text-cyan-400" />
           <h1 className="text-xl font-bold">Notifications</h1>
         </div>
         <button onClick={handleMarkAll} className="cx-btn-secondary text-xs">
-          <CheckCheck className="h-4 w-4 text-orange-500" /> Mark all read
+          <CheckCheck className="h-4 w-4 text-cyan-400" /> Mark all read
         </button>
       </div>
 
       {loading ? (
-        <div className="cx-card p-8 text-center text-zinc-400">Loading notifications...</div>
+        <div className="cx-card p-8 text-center text-slate-400">Loading notifications...</div>
       ) : items.length === 0 ? (
-        <div className="cx-card p-8 text-center text-zinc-500">You&apos;re all caught up!</div>
+        <div className="cx-card p-8 text-center text-slate-400">You&apos;re all caught up!</div>
       ) : (
         <div className="space-y-2">
           {items.map((n) => (
@@ -57,17 +57,17 @@ export default function NotificationsPage() {
               key={n.id}
               onClick={() => !n.is_read && handleMarkOne(n.id)}
               className={`cx-card p-4 flex items-center justify-between gap-3 cursor-pointer ${
-                n.is_read ? "opacity-70" : "border-orange-500/40"
+                n.is_read ? "opacity-70" : "border-cyan-400/50"
               }`}
             >
               <div className="flex items-center gap-3">
                 <Avatar src={n.actor?.avatar} username={n.actor?.username} size="sm" />
                 <div>
-                  <p className="text-sm text-zinc-100">{n.message}</p>
-                  <p className="text-xs text-zinc-500">{new Date(n.created_at).toLocaleString()}</p>
+                  <p className="text-sm">{n.message}</p>
+                  <p className="text-xs text-slate-400">{new Date(n.created_at).toLocaleString()}</p>
                 </div>
               </div>
-              {!n.is_read && <span className="h-2.5 w-2.5 rounded-full bg-orange-500 shrink-0" />}
+              {!n.is_read && <span className="h-2.5 w-2.5 rounded-full bg-cyan-400 shrink-0" />}
             </div>
           ))}
         </div>

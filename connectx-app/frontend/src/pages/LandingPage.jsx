@@ -29,11 +29,11 @@ export default function LandingPage() {
     <div className="min-h-screen cx-surface-bg flex flex-col">
       <header className="border-b border-[var(--cx-border)] px-6 py-4 flex items-center justify-between max-w-6xl w-full mx-auto">
         <div className="flex items-center gap-2.5">
-          <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-white font-black shadow-md shadow-indigo-500/20">
+          <div className="h-9 w-9 rounded-xl ig-ring flex items-center justify-center text-white font-black shadow-md">
             CX
           </div>
-          <span className="text-xl font-bold">
-            Connect<span className="text-cyan-400">X</span>
+          <span className="text-xl font-extrabold">
+            Connect<span className="bg-gradient-to-r from-fuchsia-500 to-amber-400 bg-clip-text text-transparent">X</span>
           </span>
         </div>
         <div className="flex items-center gap-3">
