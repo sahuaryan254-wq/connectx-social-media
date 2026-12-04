@@ -6,7 +6,7 @@ metadata:
 spec:
   description: ConnectX Social Media Platform GitOps Project
   sourceRepos:
-    - "https://github.com/your-github-username/connectx-gitops.git"
+    - "https://github.com/sahuaryan254-wq/connectx-gitops.git"
   destinations:
     - namespace: connectx
       server: https://kubernetes.default.svc
