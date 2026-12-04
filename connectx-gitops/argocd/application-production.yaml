@@ -8,7 +8,7 @@ metadata:
 spec:
   project: connectx-project
   source:
-    repoURL: https://github.com/your-github-username/connectx-gitops.git
+    repoURL: https://github.com/sahuaryan254-wq/connectx-gitops.git
     targetRevision: main
     path: overlays/production
   destination:

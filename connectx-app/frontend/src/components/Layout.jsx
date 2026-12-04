@@ -17,6 +17,7 @@ import {
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
 import Avatar from "./Avatar";
+import ConnectXLogo from "./ConnectXLogo";
 
 export default function Layout({ children }) {
   const { user, unreadNotifications, logout } = useAuth();
@@ -54,13 +55,8 @@ export default function Layout({ children }) {
       {/* Instagram-style Left Sidebar */}
       <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 md:left-0 z-30 border-r cx-sidebar-bg px-4 py-6">
         <div className="flex items-center justify-between px-2 mb-8">
-          <Link to="/feed" className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl ig-ring flex items-center justify-center text-white font-black text-base shadow-md">
-              CX
-            </div>
-            <span className="text-xl font-extrabold tracking-tight">
-              Connect<span className="bg-gradient-to-r from-fuchsia-500 to-amber-400 bg-clip-text text-transparent">X</span>
-            </span>
+          <Link to="/feed">
+            <ConnectXLogo size={34} showText={true} />
           </Link>
           <button
             onClick={toggleTheme}

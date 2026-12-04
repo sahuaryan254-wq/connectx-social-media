@@ -24,7 +24,7 @@ spec:
         runAsUser: 101
       containers:
         - name: frontend
-          image: your-dockerhub-username/connectx-frontend:latest
+          image: arya51090/connectx-frontend:latest
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

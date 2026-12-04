@@ -23,7 +23,7 @@ spec:
         runAsNonRoot: true
       containers:
         - name: celery
-          image: your-dockerhub-username/connectx-backend:latest
+          image: arya51090/connectx-backend:latest
           imagePullPolicy: IfNotPresent
           command: ["celery", "-A", "config", "worker", "-B", "-l", "info"]
           envFrom:

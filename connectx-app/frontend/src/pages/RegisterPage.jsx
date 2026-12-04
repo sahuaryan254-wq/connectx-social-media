@@ -1,10 +1,14 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { UserPlus } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
+import AuthShowcase from "../components/AuthShowcase";
+import ConnectXLogo from "../components/ConnectXLogo";
 
 export default function RegisterPage() {
   const { register } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [form, setForm] = useState({
     username: "",
@@ -40,93 +44,102 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen cx-surface-bg flex items-center justify-center px-4 py-8">
-      <div className="cx-card max-w-md w-full p-8 space-y-6">
-        <div className="text-center space-y-2">
-          <Link to="/" className="inline-flex items-center gap-2">
-            <div className="h-11 w-11 rounded-2xl ig-ring text-white font-black flex items-center justify-center shadow-lg">
-              CX
-            </div>
-          </Link>
-          <h1 className="text-2xl font-bold">Join ConnectX</h1>
-          <p className="text-sm text-slate-400">Create your social profile in seconds</p>
-        </div>
+    <div className="min-h-screen cx-surface-bg flex flex-col">
+      <div className="flex-1 grid lg:grid-cols-2">
+        <AuthShowcase />
 
-        {error && (
-          <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-400">Username</label>
-            <input
-              type="text"
-              required
-              value={form.username}
-              onChange={(e) => setForm({ ...form, username: e.target.value })}
-              placeholder="johndoe"
-              className="cx-input"
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-400">Display Name</label>
-            <input
-              type="text"
-              value={form.display_name}
-              onChange={(e) => setForm({ ...form, display_name: e.target.value })}
-              placeholder="John Doe"
-              className="cx-input"
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-400">Email</label>
-            <input
-              type="email"
-              required
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              placeholder="john@example.com"
-              className="cx-input"
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-400">Password</label>
-            <input
-              type="password"
-              required
-              minLength={8}
-              value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
-              placeholder="At least 8 characters"
-              className="cx-input"
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-400">Confirm Password</label>
-            <input
-              type="password"
-              required
-              value={form.password_confirm}
-              onChange={(e) => setForm({ ...form, password_confirm: e.target.value })}
-              placeholder="Repeat password"
-              className="cx-input"
-            />
-          </div>
-
-          <button type="submit" disabled={submitting} className="cx-btn-primary w-full">
-            <UserPlus className="h-4 w-4" />
-            {submitting ? "Creating account..." : "Create Account"}
+        <div className="flex flex-col justify-center px-6 sm:px-12 py-10 lg:border-l border-[var(--cx-border)] relative">
+          <button
+            onClick={toggleTheme}
+            title="Switch Light / Dark Mode"
+            className="absolute top-5 right-5 p-2 rounded-full border border-[var(--cx-border)] text-slate-400 hover:text-rose-400 transition"
+          >
+            {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
-        </form>
 
-        <p className="text-center text-sm text-slate-400">
-          Already have an account?{" "}
-          <Link to="/login" className="text-cyan-400 font-semibold hover:underline">
-            Sign in
-          </Link>
-        </p>
+          <div className="max-w-sm w-full mx-auto space-y-5">
+            <div className="lg:hidden flex justify-center">
+              <ConnectXLogo size={42} showText={true} />
+            </div>
+
+            <div className="space-y-1">
+              <h1 className="text-xl font-bold">Create ConnectX account</h1>
+              <p className="text-xs text-slate-400">
+                Sign up to see photos, stories & messages from friends
+              </p>
+            </div>
+
+            {error && (
+              <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-400">
+                {error}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-3">
+              <input
+                type="text"
+                required
+                value={form.username}
+                onChange={(e) => setForm({ ...form, username: e.target.value })}
+                placeholder="Username"
+                className="cx-input rounded-2xl py-2.5"
+              />
+              <input
+                type="text"
+                value={form.display_name}
+                onChange={(e) => setForm({ ...form, display_name: e.target.value })}
+                placeholder="Full name"
+                className="cx-input rounded-2xl py-2.5"
+              />
+              <input
+                type="email"
+                required
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                placeholder="Email address"
+                className="cx-input rounded-2xl py-2.5"
+              />
+              <input
+                type="password"
+                required
+                minLength={8}
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                placeholder="Password (min 8 characters)"
+                className="cx-input rounded-2xl py-2.5"
+              />
+              <input
+                type="password"
+                required
+                value={form.password_confirm}
+                onChange={(e) => setForm({ ...form, password_confirm: e.target.value })}
+                placeholder="Confirm password"
+                className="cx-input rounded-2xl py-2.5"
+              />
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="cx-btn-primary w-full rounded-full py-3 text-sm font-bold"
+              >
+                {submitting ? "Creating account..." : "Sign up"}
+              </button>
+            </form>
+
+            <div className="flex items-center gap-3 text-xs text-slate-500">
+              <div className="h-px flex-1 bg-[var(--cx-border)]" />
+              <span>ALREADY HAVE AN ACCOUNT?</span>
+              <div className="h-px flex-1 bg-[var(--cx-border)]" />
+            </div>
+
+            <Link
+              to="/login"
+              className="cx-btn-secondary w-full rounded-full py-3 text-sm font-semibold"
+            >
+              Log in instead
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   );

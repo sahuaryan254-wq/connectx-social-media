@@ -20,7 +20,7 @@ describe("ConnectX Frontend", () => {
         <App />
       </MemoryRouter>
     );
-    expect(screen.getByText(/welcome back/i)).toBeInTheDocument();
-    expect(screen.getByPlaceholderText(/aryan or aryan@example\.com/i)).toBeInTheDocument();
+    expect(screen.getByText(/log into connectx/i)).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(/username or email/i)).toBeInTheDocument();
   });
 });

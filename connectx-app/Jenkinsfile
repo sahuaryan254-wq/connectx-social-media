@@ -8,8 +8,8 @@ pipeline {
     }
 
     parameters {
-        string(name: 'DOCKERHUB_NAMESPACE', defaultValue: 'your-dockerhub-username', description: 'Docker Hub namespace/organization')
-        string(name: 'GITOPS_REPO_URL', defaultValue: 'github.com/your-github-username/connectx-gitops.git', description: 'GitOps repository URL without https://')
+        string(name: 'DOCKERHUB_NAMESPACE', defaultValue: 'arya51090', description: 'Docker Hub namespace/organization')
+        string(name: 'GITOPS_REPO_URL', defaultValue: 'github.com/sahuaryan254-wq/connectx-gitops.git', description: 'GitOps repository URL without https://')
         choice(name: 'TARGET_ENV', choices: ['development', 'production'], description: 'Target GitOps overlay to update')
         string(name: 'ARGOCD_SERVER', defaultValue: 'argocd-server.argocd.svc.cluster.local', description: 'Argo CD server address for sync verification')
     }
