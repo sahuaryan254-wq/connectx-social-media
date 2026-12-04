@@ -39,3 +39,28 @@ class Post(TimeStampedModel):
 
     def __str__(self):
         return f"Post({self.id}) by {self.author.username}"
+
+
+class SavedPost(TimeStampedModel):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="saved_posts",
+    )
+    post = models.ForeignKey(
+        Post,
+        on_delete=models.CASCADE,
+        related_name="saved_by",
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "post"], name="unique_user_saved_post"),
+        ]
+        indexes = [
+            models.Index(fields=["user", "-created_at"]),
+        ]
+
+    def __str__(self):
+        return f"SavedPost({self.user.username} -> {self.post_id})"

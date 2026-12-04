@@ -12,7 +12,9 @@ export default function MessagesPage() {
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState("");
   const [targetUsername, setTargetUsername] = useState("");
+  const [typingUser, setTypingUser] = useState("");
   const wsRef = useRef(null);
+  const bottomRef = useRef(null);
 
   const loadConversations = () => {
     chatApi.conversations().then((res) => {
@@ -30,7 +32,12 @@ export default function MessagesPage() {
   }, []);
 
   useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  useEffect(() => {
     if (!selected) return;
+    setTypingUser("");
     chatApi.messages(selected.id).then((res) => {
       setMessages(res.data.results || res.data);
     });
@@ -38,6 +45,13 @@ export default function MessagesPage() {
     const ws = new WebSocket(buildWsUrl(`/chat/${selected.id}/`));
     ws.onmessage = (event) => {
       const incoming = JSON.parse(event.data);
+      if (incoming.type === "typing") {
+        if (incoming.username !== user?.username) {
+          setTypingUser(incoming.is_typing ? incoming.username : "");
+        }
+        return;
+      }
+      setTypingUser("");
       setMessages((prev) =>
         prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]
       );
@@ -47,7 +61,7 @@ export default function MessagesPage() {
     return () => {
       if (ws.readyState <= 1) ws.close();
     };
-  }, [selected]);
+  }, [selected, user?.username]);
 
   const handleStartChat = async (e) => {
     e.preventDefault();
@@ -58,6 +72,13 @@ export default function MessagesPage() {
     loadConversations();
   };
 
+  const handleInputChange = (val) => {
+    setText(val);
+    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({ type: "typing", is_typing: val.length > 0 }));
+    }
+  };
+
   const handleSend = async (e) => {
     e.preventDefault();
     const content = text.trim();
@@ -65,6 +86,7 @@ export default function MessagesPage() {
     setText("");
 
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({ type: "typing", is_typing: false }));
       wsRef.current.send(JSON.stringify({ content }));
     } else {
       const res = await chatApi.sendMessage(selected.id, content);
@@ -109,6 +131,11 @@ export default function MessagesPage() {
                   {c.last_message?.content || "No messages yet"}
                 </p>
               </div>
+              {c.unread_count > 0 && (
+                <span className="rounded-full bg-orange-500 text-black text-[10px] font-bold px-2 py-0.5">
+                  {c.unread_count}
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -117,13 +144,21 @@ export default function MessagesPage() {
       <div className="md:col-span-2 cx-card flex flex-col overflow-hidden">
         {selected ? (
           <>
-            <div className="px-5 py-3.5 border-b border-zinc-800 flex items-center gap-3">
-              <Avatar src={selected.other_user?.avatar} username={selected.other_user?.username} size="sm" />
-              <div>
-                <p className="font-semibold text-sm">
-                  {selected.other_user?.display_name || selected.other_user?.username}
-                </p>
-                <p className="text-xs text-zinc-400">@{selected.other_user?.username}</p>
+            <div className="px-5 py-3.5 border-b border-zinc-800 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Avatar src={selected.other_user?.avatar} username={selected.other_user?.username} size="sm" />
+                <div>
+                  <p className="font-semibold text-sm">
+                    {selected.other_user?.display_name || selected.other_user?.username}
+                  </p>
+                  <p className="text-xs text-zinc-400">
+                    {typingUser ? (
+                      <span className="text-orange-400 animate-pulse">@{typingUser} is typing...</span>
+                    ) : (
+                      `@${selected.other_user?.username}`
+                    )}
+                  </p>
+                </div>
               </div>
             </div>
 
@@ -142,13 +177,14 @@ export default function MessagesPage() {
                   </div>
                 );
               })}
+              <div ref={bottomRef} />
             </div>
 
             <form onSubmit={handleSend} className="p-4 border-t border-zinc-800 flex gap-2">
               <input
                 type="text"
                 value={text}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => handleInputChange(e.target.value)}
                 placeholder="Type a message..."
                 className="cx-input"
               />

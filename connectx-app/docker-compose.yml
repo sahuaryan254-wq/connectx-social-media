@@ -6,6 +6,8 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-connectx}
       POSTGRES_USER: ${POSTGRES_USER:-connectx_user}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-connectx_dev_password}
+    ports:
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -35,14 +37,21 @@ services:
       dockerfile: Dockerfile
     restart: unless-stopped
     env_file:
-      - ./.env
+      - path: ./.env
+        required: false
     environment:
       DJANGO_SETTINGS_MODULE: config.settings.dev
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-only-docker-compose-secret-key-change-me}
+      POSTGRES_DB: ${POSTGRES_DB:-connectx}
+      POSTGRES_USER: ${POSTGRES_USER:-connectx_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-connectx_dev_password}
       POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
       REDIS_URL: redis://redis:6379/0
       CELERY_BROKER_URL: redis://redis:6379/1
       CELERY_RESULT_BACKEND: redis://redis:6379/2
       RUN_MIGRATIONS: "true"
+      SEED_DEMO_USER: "true"
     volumes:
       - static_data:/app/staticfiles
       - media_data:/app/mediafiles
@@ -60,10 +69,16 @@ services:
       dockerfile: Dockerfile
     restart: unless-stopped
     env_file:
-      - ./.env
+      - path: ./.env
+        required: false
     environment:
       DJANGO_SETTINGS_MODULE: config.settings.dev
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-only-docker-compose-secret-key-change-me}
+      POSTGRES_DB: ${POSTGRES_DB:-connectx}
+      POSTGRES_USER: ${POSTGRES_USER:-connectx_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-connectx_dev_password}
       POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
       REDIS_URL: redis://redis:6379/0
       CELERY_BROKER_URL: redis://redis:6379/1
       CELERY_RESULT_BACKEND: redis://redis:6379/2

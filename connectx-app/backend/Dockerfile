@@ -42,6 +42,8 @@ RUN mkdir -p /app/staticfiles /app/mediafiles \
 
 USER connectx
 
+VOLUME ["/app/staticfiles", "/app/mediafiles"]
+
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \

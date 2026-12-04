@@ -1,20 +1,23 @@
 import { useEffect, useState } from "react";
-import { ShieldCheck } from "lucide-react";
-import { authApi } from "../api/endpoints";
+import { ShieldCheck, Trash2 } from "lucide-react";
+import { authApi, postApi } from "../api/endpoints";
 
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState(null);
   const [users, setUsers] = useState([]);
+  const [posts, setPosts] = useState([]);
   const [error, setError] = useState("");
 
   const loadAdminData = async () => {
     try {
-      const [statsRes, usersRes] = await Promise.all([
+      const [statsRes, usersRes, postsRes] = await Promise.all([
         authApi.adminStats(),
         authApi.adminUsers(),
+        authApi.adminPosts(),
       ]);
       setStats(statsRes.data);
       setUsers(usersRes.data.results || usersRes.data);
+      setPosts(postsRes.data.results || postsRes.data);
     } catch {
       setError("Admin privileges required to view platform analytics.");
     }
@@ -29,6 +32,11 @@ export default function AdminDashboardPage() {
     loadAdminData();
   };
 
+  const deletePost = async (id) => {
+    await postApi.remove(id);
+    loadAdminData();
+  };
+
   if (error) {
     return <div className="cx-card p-8 text-center text-red-400">{error}</div>;
   }
@@ -39,7 +47,7 @@ export default function AdminDashboardPage() {
         <ShieldCheck className="h-6 w-6 text-orange-500" />
         <div>
           <h1 className="text-xl font-bold">Admin Dashboard</h1>
-          <p className="text-xs text-zinc-400">Platform metrics and user moderation</p>
+          <p className="text-xs text-zinc-400">Platform metrics, user management & post moderation</p>
         </div>
       </div>
 
@@ -62,6 +70,7 @@ export default function AdminDashboardPage() {
       )}
 
       <div className="cx-card overflow-x-auto">
+        <div className="px-4 py-3 border-b border-zinc-800 font-semibold text-sm">Users</div>
         <table className="w-full text-sm text-left">
           <thead className="border-b border-zinc-800 text-xs uppercase text-zinc-400">
             <tr>
@@ -98,6 +107,37 @@ export default function AdminDashboardPage() {
                     className="text-xs text-orange-400 hover:underline"
                   >
                     {u.is_active ? "Suspend" : "Activate"}
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="cx-card overflow-x-auto">
+        <div className="px-4 py-3 border-b border-zinc-800 font-semibold text-sm">Recent Posts Moderation</div>
+        <table className="w-full text-sm text-left">
+          <thead className="border-b border-zinc-800 text-xs uppercase text-zinc-400">
+            <tr>
+              <th className="px-4 py-3">Author</th>
+              <th className="px-4 py-3">Caption</th>
+              <th className="px-4 py-3">Likes</th>
+              <th className="px-4 py-3">Action</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-zinc-800/70">
+            {posts.map((p) => (
+              <tr key={p.id}>
+                <td className="px-4 py-3 font-semibold">@{p.author?.username}</td>
+                <td className="px-4 py-3 max-w-md truncate text-zinc-300">{p.caption || "(media post)"}</td>
+                <td className="px-4 py-3">{p.likes_count}</td>
+                <td className="px-4 py-3">
+                  <button
+                    onClick={() => deletePost(p.id)}
+                    className="inline-flex items-center gap-1 text-xs text-red-400 hover:underline"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" /> Remove
                   </button>
                 </td>
               </tr>

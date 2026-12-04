@@ -9,6 +9,7 @@ export const authApi = {
   adminStats: () => api.get("/auth/admin/stats/"),
   adminUsers: (search = "") => api.get("/auth/admin/users/", { params: { search } }),
   adminUpdateUser: (id, data) => api.patch(`/auth/admin/users/${id}/`, data),
+  adminPosts: () => api.get("/auth/admin/posts/"),
 };
 
 export const profileApi = {
@@ -21,16 +22,22 @@ export const profileApi = {
 
 export const postApi = {
   feed: (page = 1) => api.get("/posts/feed/", { params: { page } }),
-  explore: (page = 1) => api.get("/posts/explore/", { params: { page } }),
+  explore: (page = 1, hashtag = "") =>
+    api.get("/posts/explore/", { params: hashtag ? { page, hashtag } : { page } }),
+  saved: (page = 1) => api.get("/posts/saved/", { params: { page } }),
+  trendingHashtags: () => api.get("/posts/trending-hashtags/"),
   byUsername: (username, page = 1) => api.get("/posts/", { params: { username, page } }),
   create: (formData) =>
     api.post("/posts/", formData, { headers: { "Content-Type": "multipart/form-data" } }),
+  update: (id, data) => api.patch(`/posts/${id}/`, data),
   remove: (id) => api.delete(`/posts/${id}/`),
   share: (id, caption = "") => api.post(`/posts/${id}/share/`, { caption }),
+  toggleSave: (id) => api.post(`/posts/${id}/save/`),
   toggleLike: (postId) => api.post(`/likes/toggle/${postId}/`),
   comments: (postId) => api.get(`/comments/post/${postId}/`),
   addComment: (postId, content, parent = null) =>
     api.post(`/comments/post/${postId}/`, { content, parent }),
+  deleteComment: (commentId) => api.delete(`/comments/${commentId}/`),
 };
 
 export const followApi = {

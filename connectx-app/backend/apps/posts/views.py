@@ -1,3 +1,5 @@
+from collections import Counter
+import re
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, parsers, permissions, status
@@ -6,8 +8,10 @@ from rest_framework.views import APIView
 
 from apps.core.permissions import IsOwnerOrReadOnly
 from apps.notifications.services import create_notification
-from .models import Post
+from .models import Post, SavedPost
 from .serializers import PostSerializer
+
+HASHTAG_RE = re.compile(r"#([A-Za-z0-9_]+)")
 
 
 class PostListCreateView(generics.ListCreateAPIView):
@@ -19,11 +23,14 @@ class PostListCreateView(generics.ListCreateAPIView):
         queryset = (
             Post.objects.filter(visibility="public")
             .select_related("author", "author__profile", "shared_post", "shared_post__author")
-            .prefetch_related("media", "likes", "shares")
+            .prefetch_related("media", "likes", "shares", "saved_by")
         )
         username = self.request.query_params.get("username")
         if username:
             queryset = queryset.filter(author__username=username)
+        hashtag = self.request.query_params.get("hashtag", "").lstrip("#").strip()
+        if hashtag:
+            queryset = queryset.filter(caption__iregex=rf"#{re.escape(hashtag)}\b")
         return queryset.order_by("-created_at")
 
     def perform_create(self, serializer):
@@ -48,7 +55,7 @@ class PersonalizedFeedView(generics.ListAPIView):
                 | Q(author__profile__is_private=False)
             )
             .select_related("author", "author__profile", "shared_post", "shared_post__author")
-            .prefetch_related("media", "likes", "shares")
+            .prefetch_related("media", "likes", "shares", "saved_by")
             .order_by("-created_at")
             .distinct()
         )
@@ -59,12 +66,61 @@ class ExplorePostsView(generics.ListAPIView):
     serializer_class = PostSerializer
 
     def get_queryset(self):
-        return (
+        qs = (
             Post.objects.filter(visibility="public", author__profile__is_private=False)
             .select_related("author", "author__profile", "shared_post", "shared_post__author")
-            .prefetch_related("media", "likes", "shares")
-            .order_by("-likes_count", "-comments_count", "-created_at")
+            .prefetch_related("media", "likes", "shares", "saved_by")
         )
+        hashtag = self.request.query_params.get("hashtag", "").lstrip("#").strip()
+        if hashtag:
+            qs = qs.filter(caption__iregex=rf"#{re.escape(hashtag)}\b")
+        return qs.order_by("-likes_count", "-comments_count", "-created_at")
+
+
+class SavedPostsListView(generics.ListAPIView):
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = PostSerializer
+
+    def get_queryset(self):
+        saved_ids = SavedPost.objects.filter(user=self.request.user).values_list("post_id", flat=True)
+        return (
+            Post.objects.filter(id__in=saved_ids)
+            .select_related("author", "author__profile", "shared_post", "shared_post__author")
+            .prefetch_related("media", "likes", "shares", "saved_by")
+            .order_by("-saved_by__created_at")
+            .distinct()
+        )
+
+
+class ToggleSavePostView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request, pk):
+        post = get_object_or_404(Post, pk=pk)
+        existing = SavedPost.objects.filter(user=request.user, post=post).first()
+        if existing:
+            existing.delete()
+            return Response({"saved": False}, status=status.HTTP_200_OK)
+        SavedPost.objects.create(user=request.user, post=post)
+        return Response({"saved": True}, status=status.HTTP_201_CREATED)
+
+
+class TrendingHashtagsView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        captions = (
+            Post.objects.filter(visibility="public")
+            .exclude(caption="")
+            .order_by("-created_at")
+            .values_list("caption", flat=True)[:200]
+        )
+        counts = Counter()
+        for text in captions:
+            for tag in set(m.lower() for m in HASHTAG_RE.findall(text)):
+                counts[tag] += 1
+        trending = [{"tag": tag, "count": count} for tag, count in counts.most_common(10)]
+        return Response(trending)
 
 
 class PostDetailView(generics.RetrieveUpdateDestroyAPIView):

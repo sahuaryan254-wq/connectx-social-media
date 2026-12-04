@@ -31,6 +31,22 @@ class ChatConsumer(AsyncWebsocketConsumer):
         if not text_data:
             return
         data = json.loads(text_data)
+        event_type = data.get("type", "message")
+        if event_type == "typing":
+            await self.channel_layer.group_send(
+                self.room_group_name,
+                {
+                    "type": "typing_status",
+                    "payload": {
+                        "type": "typing",
+                        "user_id": str(self.scope["user"].id),
+                        "username": self.scope["user"].username,
+                        "is_typing": bool(data.get("is_typing", False)),
+                    },
+                },
+            )
+            return
+
         content = (data.get("content") or "").strip()
         if not content:
             return
@@ -42,7 +58,10 @@ class ChatConsumer(AsyncWebsocketConsumer):
         )
 
     async def chat_message(self, event):
-        await self.send(text_data=json.dumps(event["message"]))
+        await self.send(text_data=json.dumps({"type": "message", **event["message"]}))
+
+    async def typing_status(self, event):
+        await self.send(text_data=json.dumps(event["payload"]))
 
     @database_sync_to_async
     def is_participant(self, user_id, conversation_id):

@@ -15,9 +15,9 @@ pytest
 flake8 .
 deactivate
 
-echo "=== [2/5] Frontend npm ci, lint, test & production build ==="
+echo "=== [2/5] Frontend install, lint, test & production build ==="
 cd "$ROOT_DIR/connectx-app/frontend"
-npm ci
+if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
 npm run lint
 npm test
 npm run build

@@ -56,7 +56,7 @@ export default function EditProfilePage() {
   };
 
   return (
-    <div className="cx-card p-6 space-y-5 max-w-2xl mx-auto">
+    <div className="cx-card p-6 space-y-5 w-full max-w-3xl mx-auto">
       <h1 className="text-xl font-bold">Edit Profile</h1>
       {message && <p className="text-sm text-emerald-400">{message}</p>}
 

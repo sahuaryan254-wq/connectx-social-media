@@ -48,7 +48,7 @@ export default function CreatePostPage() {
   };
 
   return (
-    <div className="cx-card p-6 max-w-2xl mx-auto space-y-5">
+    <div className="cx-card p-6 w-full max-w-3xl mx-auto space-y-5">
       <h1 className="text-xl font-bold">Create Post</h1>
 
       {error && (

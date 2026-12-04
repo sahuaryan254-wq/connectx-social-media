@@ -135,3 +135,19 @@ class AdminUserUpdateView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [IsAdminRole]
     serializer_class = AdminUserSerializer
     queryset = User.objects.all()
+
+
+class AdminPostListView(generics.ListAPIView):
+    permission_classes = [IsAdminRole]
+
+    def get_serializer_class(self):
+        from apps.posts.serializers import PostSerializer
+        return PostSerializer
+
+    def get_queryset(self):
+        from apps.posts.models import Post
+        return (
+            Post.objects.select_related("author", "author__profile", "shared_post", "shared_post__author")
+            .prefetch_related("media", "likes", "shares", "saved_by")
+            .order_by("-created_at")
+        )

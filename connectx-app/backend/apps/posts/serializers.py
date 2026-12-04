@@ -1,8 +1,11 @@
+import re
 from rest_framework import serializers
 from apps.accounts.serializers import UserSummarySerializer
 from apps.media.models import PostMedia
 from apps.media.serializers import PostMediaSerializer
 from .models import Post
+
+HASHTAG_RE = re.compile(r"#([A-Za-z0-9_]+)")
 
 
 class SharedPostSerializer(serializers.ModelSerializer):
@@ -19,6 +22,8 @@ class PostSerializer(serializers.ModelSerializer):
     media = PostMediaSerializer(many=True, read_only=True)
     shared_post_detail = SharedPostSerializer(source="shared_post", read_only=True)
     is_liked = serializers.SerializerMethodField()
+    is_saved = serializers.SerializerMethodField()
+    hashtags = serializers.SerializerMethodField()
     shares_count = serializers.SerializerMethodField()
     uploaded_media = serializers.ListField(
         child=serializers.FileField(),
@@ -41,6 +46,8 @@ class PostSerializer(serializers.ModelSerializer):
             "comments_count",
             "shares_count",
             "is_liked",
+            "is_saved",
+            "hashtags",
             "created_at",
             "updated_at",
         ]
@@ -51,6 +58,17 @@ class PostSerializer(serializers.ModelSerializer):
         if not request or not request.user.is_authenticated:
             return False
         return obj.likes.filter(user=request.user).exists()
+
+    def get_is_saved(self, obj):
+        request = self.context.get("request")
+        if not request or not request.user.is_authenticated:
+            return False
+        return obj.saved_by.filter(user=request.user).exists()
+
+    def get_hashtags(self, obj):
+        if not obj.caption:
+            return []
+        return list(dict.fromkeys(m.lower() for m in HASHTAG_RE.findall(obj.caption)))
 
     def get_shares_count(self, obj):
         return obj.shares.count()

@@ -21,6 +21,9 @@ else:
 "
   python manage.py migrate --noinput
   python manage.py collectstatic --noinput
+  if [ "${SEED_DEMO_USER:-false}" = "true" ]; then
+    python manage.py seed_demo --force
+  fi
 fi
 
 exec "$@"

@@ -46,9 +46,9 @@ export default function Layout({ children }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex">
+    <div className="min-h-screen bg-[#09090b] text-zinc-100">
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 border-r border-zinc-800/90 bg-[#0d0d11] px-4 py-6">
+      <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 md:left-0 z-30 border-r border-zinc-800/90 bg-[#0d0d11] px-4 py-6">
         <Link to="/feed" className="flex items-center gap-2.5 px-3 mb-8">
           <div className="h-9 w-9 rounded-xl bg-orange-500 flex items-center justify-center text-black font-black text-lg">
             CX
@@ -108,8 +108,8 @@ export default function Layout({ children }) {
         </div>
       </aside>
 
-      {/* Mobile Header */}
-      <div className="flex-1 md:pl-64 flex flex-col min-w-0 pb-16 md:pb-0">
+      {/* Main Content Area */}
+      <div className="md:pl-64 min-h-screen flex flex-col pb-16 md:pb-0">
         <header className="md:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-[#0d0d11]/95 backdrop-blur border-b border-zinc-800">
           <Link to="/feed" className="text-lg font-bold">
             Connect<span className="text-orange-500">X</span>
@@ -129,7 +129,9 @@ export default function Layout({ children }) {
           </div>
         </header>
 
-        <main className="flex-1 max-w-4xl w-full mx-auto px-4 py-6">{children}</main>
+        <main className="flex-1 w-full px-4 sm:px-8 py-8">
+          <div className="w-full max-w-5xl mx-auto">{children}</div>
+        </main>
 
         {/* Mobile Bottom Nav */}
         <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0d0d11]/95 backdrop-blur border-t border-zinc-800 flex justify-around py-2">

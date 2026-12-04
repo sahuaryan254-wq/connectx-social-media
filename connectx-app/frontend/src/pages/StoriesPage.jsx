@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { Eye, Flame, Upload } from "lucide-react";
+import { Eye, Flame, Trash2, Upload } from "lucide-react";
 import { storyApi } from "../api/endpoints";
+import { useAuth } from "../context/AuthContext";
 import Avatar from "../components/Avatar";
 
 export default function StoriesPage() {
+  const { user } = useAuth();
   const [stories, setStories] = useState([]);
   const [activeStory, setActiveStory] = useState(null);
   const [file, setFile] = useState(null);
@@ -14,8 +16,10 @@ export default function StoriesPage() {
     storyApi.list().then((res) => {
       const list = res.data.results || res.data;
       setStories(list);
-      if (list.length > 0 && !activeStory) {
+      if (list.length > 0) {
         handleOpenStory(list[0]);
+      } else {
+        setActiveStory(null);
       }
     });
   };
@@ -52,6 +56,11 @@ export default function StoriesPage() {
     } finally {
       setUploading(false);
     }
+  };
+
+  const handleDelete = async (id) => {
+    await storyApi.remove(id);
+    loadStories();
   };
 
   return (
@@ -119,9 +128,20 @@ export default function StoriesPage() {
                   <Avatar src={activeStory.author?.avatar} username={activeStory.author?.username} size="sm" />
                   <span className="font-semibold text-sm">@{activeStory.author?.username}</span>
                 </div>
-                <span className="flex items-center gap-1 text-xs text-zinc-400">
-                  <Eye className="h-4 w-4 text-orange-500" /> {activeStory.views_count} views
-                </span>
+                <div className="flex items-center gap-3">
+                  <span className="flex items-center gap-1 text-xs text-zinc-400">
+                    <Eye className="h-4 w-4 text-orange-500" /> {activeStory.views_count} views
+                  </span>
+                  {activeStory.author?.id === user?.id && (
+                    <button
+                      onClick={() => handleDelete(activeStory.id)}
+                      className="text-zinc-400 hover:text-red-400"
+                      title="Delete story"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
               </div>
 
               {activeStory.media_type === "video" ? (
