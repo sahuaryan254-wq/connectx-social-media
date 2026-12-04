@@ -2,6 +2,7 @@ from django.db import transaction
 from django.db.models import F
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, permissions
+from rest_framework.exceptions import PermissionDenied
 from apps.core.permissions import IsOwnerOrReadOnly
 from apps.notifications.services import create_notification
 from apps.posts.models import Post
@@ -23,6 +24,9 @@ class PostCommentListCreateView(generics.ListCreateAPIView):
     @transaction.atomic
     def perform_create(self, serializer):
         post = get_object_or_404(Post, pk=self.kwargs["post_id"])
+        author_profile = getattr(post.author, "profile", None)
+        if post.author != self.request.user and author_profile and not author_profile.allow_comments:
+            raise PermissionDenied("Comments are disabled for this post's author.")
         comment = serializer.save(author=self.request.user, post=post)
         Post.objects.filter(pk=post.pk).update(comments_count=F("comments_count") + 1)
         if post.author != self.request.user:

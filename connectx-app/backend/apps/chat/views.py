@@ -41,6 +41,15 @@ class StartConversationView(APIView):
         target = get_object_or_404(User, username=username, is_active=True)
         if target == request.user:
             return Response({"detail": "Cannot start a conversation with yourself."}, status=status.HTTP_400_BAD_REQUEST)
+        target_profile = getattr(target, "profile", None)
+        if target_profile and not target_profile.allow_messages_from_everyone:
+            from apps.followers.models import Follow
+            is_follower = Follow.objects.filter(follower=request.user, following=target).exists()
+            if not is_follower:
+                return Response(
+                    {"detail": "This user only accepts messages from followers."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
         conv, _ = Conversation.get_or_create_between(request.user, target)
         return Response(ConversationSerializer(conv, context={"request": request}).data, status=status.HTTP_200_OK)
 

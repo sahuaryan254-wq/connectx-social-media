@@ -16,6 +16,13 @@ class UserProfile(TimeStampedModel):
     website = models.URLField(blank=True)
     location = models.CharField(max_length=100, blank=True)
     is_private = models.BooleanField(default=False)
+    show_activity_status = models.BooleanField(default=True)
+    allow_messages_from_everyone = models.BooleanField(default=True)
+    allow_comments = models.BooleanField(default=True)
+    notify_likes = models.BooleanField(default=True)
+    notify_comments = models.BooleanField(default=True)
+    notify_follows = models.BooleanField(default=True)
+    notify_messages = models.BooleanField(default=True)
 
     class Meta:
         ordering = ["-created_at"]

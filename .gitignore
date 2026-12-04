@@ -1,0 +1,31 @@
+# Virtual environments (never commit Windows or WSL venvs)
+.venv/
+.venv*/
+venv/
+venv*/
+env/
+
+# Python / Django
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+db.sqlite3
+staticfiles/
+mediafiles/
+
+# Node / Frontend
+node_modules/
+dist/
+.vite/
+
+# Secrets & local files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*kubeconfig*
+.DS_Store
+Thumbs.db
+*.log

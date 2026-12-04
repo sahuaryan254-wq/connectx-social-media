@@ -6,6 +6,7 @@ export const authApi = {
   logout: (refresh) => api.post("/auth/logout/", { refresh }),
   me: () => api.get("/auth/me/"),
   changePassword: (data) => api.post("/auth/change-password/", data),
+  deactivate: (password) => api.post("/auth/deactivate/", { password }),
   adminStats: () => api.get("/auth/admin/stats/"),
   adminUsers: (search = "") => api.get("/auth/admin/users/", { params: { search } }),
   adminUpdateUser: (id, data) => api.patch(`/auth/admin/users/${id}/`, data),
@@ -16,6 +17,7 @@ export const profileApi = {
   getMine: () => api.get("/profiles/me/"),
   updateMine: (formData) =>
     api.patch("/profiles/me/", formData, { headers: { "Content-Type": "multipart/form-data" } }),
+  updateSettings: (data) => api.patch("/profiles/me/", data),
   getByUsername: (username) => api.get(`/profiles/${username}/`),
   suggested: () => api.get("/profiles/suggested/"),
 };

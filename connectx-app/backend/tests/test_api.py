@@ -215,3 +215,27 @@ def test_bookmarks_hashtags_and_post_edit(api_client, user_factory):
     trending = api_client.get("/api/v1/posts/trending-hashtags/")
     assert trending.status_code == 200
     assert any(item["tag"] == "kubernetes" for item in trending.data)
+
+
+@pytest.mark.django_db
+def test_instagram_settings_preferences(api_client, user_factory):
+    alice = user_factory(username="alice")
+    bob = user_factory(username="bob")
+
+    api_client.force_authenticate(user=alice)
+    pref_res = api_client.patch(
+        "/api/v1/profiles/me/",
+        {"is_private": True, "allow_comments": False, "notify_likes": False},
+        format="json",
+    )
+    assert pref_res.status_code == 200
+    assert pref_res.data["is_private"] is True
+    assert pref_res.data["allow_comments"] is False
+
+    post_res = api_client.post("/api/v1/posts/", {"caption": "Private post"}, format="json")
+    post_id = post_res.data["id"]
+
+    # Bob cannot comment when allow_comments=False
+    api_client.force_authenticate(user=bob)
+    blocked = api_client.post(f"/api/v1/comments/post/{post_id}/", {"content": "Hi"}, format="json")
+    assert blocked.status_code == 403

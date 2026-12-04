@@ -98,6 +98,18 @@ class ChangePasswordView(APIView):
         return Response({"detail": "Password updated successfully."})
 
 
+class DeactivateAccountView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        password = request.data.get("password", "")
+        if not request.user.check_password(password):
+            return Response({"detail": "Incorrect password."}, status=status.HTTP_400_BAD_REQUEST)
+        request.user.is_active = False
+        request.user.save(update_fields=["is_active"])
+        return Response({"detail": "Account deactivated."})
+
+
 class AdminDashboardStatsView(APIView):
     permission_classes = [IsAdminRole]
 

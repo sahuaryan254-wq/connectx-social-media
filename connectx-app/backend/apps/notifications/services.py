@@ -8,6 +8,17 @@ def create_notification(*, recipient, actor, notification_type, message, post=No
     if recipient == actor:
         return None
 
+    profile = getattr(recipient, "profile", None)
+    if profile:
+        pref_map = {
+            "like": profile.notify_likes,
+            "comment": profile.notify_comments,
+            "follow": profile.notify_follows,
+            "message": profile.notify_messages,
+        }
+        if not pref_map.get(notification_type, True):
+            return None
+
     notif = Notification.objects.create(
         recipient=recipient,
         actor=actor,
