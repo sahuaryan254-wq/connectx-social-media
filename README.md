@@ -1,26 +1,64 @@
-# ConnectX — Full-Stack Social Media Platform with DevOps, Kubernetes & Argo CD GitOps
+<p align="center">
+  <img src="docs/banner.svg" alt="ConnectX Platform Banner" width="100%" />
+</p>
 
-This workspace holds the two-repository ConnectX architecture:
+<p align="center">
+  <img src="https://img.shields.io/badge/React-18.3-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React" />
+  <img src="https://img.shields.io/badge/Django-5.1-092E20?style=for-the-badge&logo=django&logoColor=white" alt="Django" />
+  <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL" />
+  <img src="https://img.shields.io/badge/Docker-arya51090-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" />
+  <img src="https://img.shields.io/badge/Jenkins-CI-D24939?style=for-the-badge&logo=jenkins&logoColor=white" alt="Jenkins" />
+  <img src="https://img.shields.io/badge/Kubernetes-Kind%20%2F%20Prod-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white" alt="Kubernetes" />
+  <img src="https://img.shields.io/badge/Argo%20CD-GitOps-EF7B4D?style=for-the-badge&logo=argo&logoColor=white" alt="Argo CD" />
+</p>
 
-- **`connectx-app/`** — Application repository (React + Vite + Tailwind frontend, Django + DRF + Channels + Celery backend, Dockerfiles, Docker Compose, Jenkinsfile, monitoring configs).
-- **`connectx-gitops/`** — GitOps repository (Kustomize base manifests, development & production overlays, Argo CD AppProject & Applications).
-- **`docs/`** — Architecture & design documentation.
-- **`scripts/`** — Environment & validation helper scripts.
+<p align="center">
+  <strong>ConnectX</strong> · Production-Style Social Media Platform with Complete DevOps, Jenkins CI &amp; Argo CD GitOps
+</p>
 
-## Phase Implementation Plan
+---
 
-1. **Phase 1 (Current):** Architecture, repository structure, environment template, and infrastructure prerequisites.
-2. **Phase 2:** Django backend (`core`, `accounts`, `profiles`, `posts`, `media`, `likes`, `comments`, `followers`, `stories`, `chat`, `notifications`), migrations, OpenAPI docs, and automated pytest/Django tests.
-3. **Phase 3:** React + Vite + Tailwind CSS frontend (all 14 pages, real-time WebSocket chat & notifications, media previews) and production build validation.
-4. **Phase 4:** Multi-stage Dockerfiles, `.dockerignore`, Nginx reverse proxy, and `docker-compose.yml` end-to-end validation.
-5. **Phase 5:** Complete `Jenkinsfile` CI pipeline (tests, code quality, Trivy scan, Docker Hub push, GitOps repo update).
-6. **Phase 6:** Complete `connectx-gitops` Kubernetes manifests, Kustomize overlays (`development` / `production`), Kind cluster setup, and Argo CD GitOps deployment.
-7. **Phase 7:** Monitoring & logging stack (Prometheus, Grafana dashboards, Loki, Grafana Alloy/Promtail).
-8. **Phase 8:** Final README, troubleshooting guide, and full validation checklist.
+## What is ConnectX
 
-## Documentation & Validation
+**ConnectX** is an Instagram-inspired full-stack social media web platform with real-time WebSocket chat, 24-hour expiring stories, personalized feeds, bookmarks, trending hashtags, full settings controls, and end-to-end Kubernetes GitOps automation.
 
-- Complete platform & DevOps guide: [`connectx-app/README.md`](connectx-app/README.md)
-- GitOps manifests guide: [`connectx-gitops/README.md`](connectx-gitops/README.md)
-- System architecture & schema: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
-- Full validation runner (WSL Ubuntu): `bash scripts/validate-all.sh`
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React 18, Vite 6, Tailwind CSS, Axios (JWT Refresh), React Router, WebSockets |
+| **Backend** | Python 3.12, Django 5.1, DRF, SimpleJWT, Django Channels (Daphne), Celery + Beat |
+| **Database** | PostgreSQL 16 (Primary), Redis 7 (Cache / Channels / Celery), SQLite (Local Dev) |
+| **CI / CD** | Jenkins (13-Stage Pipeline), Trivy Scan, Docker Hub (`arya51090`), Argo CD |
+| **Infra & Monitoring** | Docker Compose, Kubernetes (Kustomize), Prometheus, Grafana, Loki, Promtail |
+
+---
+
+## Repository Structure
+
+```text
+connectx-social-media/
+├── connectx-app/                 # Application Code, Docker, Jenkins CI & Monitoring
+│   ├── backend/                  # 11 Django Apps, Migrations, Tests & ASGI/Celery
+│   ├── frontend/                 # 14 React Pages, Instagram UI & Vitest Tests
+│   ├── monitoring/               # Prometheus, Grafana Dashboards & Loki Configs
+│   ├── nginx/                    # Reverse Proxy (SPA + API + WebSockets)
+│   ├── docker-compose.yml
+│   └── Jenkinsfile               # Complete Jenkins CI Pipeline -> Argo CD
+├── connectx-gitops/              # Declarative Kubernetes & Argo CD GitOps
+│   ├── base/                     # 25 Kubernetes Manifests (Deployments, StatefulSet, RBAC, NetworkPolicy)
+│   ├── overlays/                 # development & production Kustomize Overlays
+│   └── argocd/                   # AppProject & Argo CD Applications
+├── docs/                         # Architecture Diagrams & Project Reports (HTML/TXT/MD)
+└── scripts/                      # Prerequisite Checks, Kind Config & Validation Scripts
+```
+
+---
+
+## Quick Start
+
+- **Docker Compose (Full Stack):**
+  ```bash
+  cd connectx-app
+  cp .env.example .env
+  docker compose up -d --build
+  ```
+- **Full Documentation:** [`connectx-app/README.md`](connectx-app/README.md) · [`connectx-gitops/README.md`](connectx-gitops/README.md) · [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)

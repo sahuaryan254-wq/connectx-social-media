@@ -1,0 +1,189 @@
+====================================================================
+CONNECTX - FULL-STACK SOCIAL MEDIA PLATFORM
+FRONTEND, BACKEND & DATABASE PROJECT REPORT (PPT READY)
+====================================================================
+
+1. PROJECT OVERVIEW
+--------------------------------------------------------------------
+ConnectX is a full-stack social media web platform inspired by
+Instagram and Facebook, built with real REST & WebSocket APIs,
+PostgreSQL persistence, Redis caching/task queues, Docker,
+Jenkins CI, Kubernetes, and Argo CD GitOps.
+
+Tech Stack Summary:
+- Frontend : React 18.3.1, Vite 6.0.3, Tailwind CSS 3.4.16,
+             React Router DOM 6.28.0, Axios 1.7.9, WebSockets,
+             Lucide Icons, Vitest 2.1.8
+- Backend  : Python 3.12, Django 5.1.4, Django REST Framework 3.15.2,
+             SimpleJWT 5.4.0, Django Channels 4.2.0 + Daphne 4.1.2,
+             Celery 5.4.0, drf-spectacular, django-prometheus
+- Database : PostgreSQL 16 (Primary), Redis 7 (Cache/WS/Celery),
+             SQLite (Local dev USE_SQLITE=True & pytest fallback)
+- DevOps   : Docker, Docker Compose, Nginx, Jenkins CI (13 stages),
+             Kubernetes (Kind & Prod), Kustomize, Argo CD,
+             Prometheus, Grafana, Loki, Promtail
+
+
+2. SYSTEM ARCHITECTURE FLOW
+--------------------------------------------------------------------
+Browser / Mobile Client
+   |
+   +--> Nginx Reverse Proxy / Kubernetes Ingress
+           |
+           +--> "/" (SPA) ---------> Frontend (React + Nginx :8080)
+           +--> "/api/v1/*" -------> Backend (Django + Daphne :8000)
+           +--> "/ws/*" -----------> Backend Channels WebSockets
+                                        |
+                                        +--> PostgreSQL 16 (:5432)
+                                        +--> Redis 7 (:6379)
+                                        +--> Celery Worker + Beat
+
+
+3. FRONTEND ARCHITECTURE (connectx-app/frontend/)
+--------------------------------------------------------------------
+Core Modules:
+- src/api/client.js          : Axios instance with automatic JWT
+                               refresh queue & buildWsUrl() helper.
+- src/api/endpoints.js       : Endpoint modules (auth, profile, post,
+                               follow, story, chat, notification,
+                               search).
+- src/context/AuthContext.jsx: Session hydration (/auth/me/), login,
+                               register, logout, live WebSocket
+                               notification unread badge.
+- src/context/ThemeContext.jsx: Light / Dark theme toggle saved in
+                               localStorage.
+
+Reusable Components (src/components/):
+- ConnectXLogo.jsx : Custom SVG gradient logo.
+- AuthShowcase.jsx : Instagram-style split-screen hero collage.
+- Layout.jsx       : Fixed desktop sidebar + mobile top/bottom nav.
+- StoryBar.jsx     : Horizontal IG gradient-ring stories tray.
+- PostCard.jsx     : Double-tap heart burst, edit caption, quote
+                     repost, nested replies, bookmarks, #hashtags.
+- Avatar.jsx       : Circular profile avatars with fallback initials.
+
+All 14 Frontend Pages (src/pages/):
+ 1. /                  - LandingPage (Hero, features, Auth CTAs)
+ 2. /login             - LoginPage (Split-screen IG login, eye toggle)
+ 3. /register          - RegisterPage (Split-screen registration)
+ 4. /feed              - HomeFeedPage (Stories, quick composer, feed,
+                         Suggested Creators, Trending Hashtags)
+ 5. /explore           - ExplorePage (3-column IG grid, hover counts,
+                         hashtag filter, Post Detail Modal)
+ 6. /profile/:username - UserProfilePage (IG header, Followers/Following
+                         modal, Posts Grid / Feed / Saved tabs)
+ 7. /profile/edit      - EditProfilePage (Avatar/cover upload, bio,
+                         website, location, privacy)
+ 8. /create            - CreatePostPage (Multi-image/video preview &
+                         visibility selector)
+ 9. /stories           - StoriesPage (24h story upload, views, delete)
+10. /notifications     - NotificationsPage (Real-time alerts, mark read)
+11. /messages          - MessagesPage (1-to-1 WebSocket chat, typing
+                         indicator, unread badges)
+12. /search            - SearchPage (Unified user & public post search)
+13. /settings          - SettingsPage (8-section IG Settings: Accounts
+                         Center, Privacy, Notifications, Comments/DMs,
+                         Saved, Security, Theme, Deactivate Account)
+14. /admin             - AdminDashboardPage (Platform stats, user
+                         suspend/activate, post moderation)
+
+
+4. BACKEND ARCHITECTURE (connectx-app/backend/)
+--------------------------------------------------------------------
+Key Backend Capabilities:
+- REST API Docs : Swagger UI (/api/docs/) & ReDoc (/api/redoc/)
+- Health Probes : /api/v1/health/ (liveness), /api/v1/ready/ (DB+Redis)
+- Metrics       : Prometheus endpoint at /metrics
+- Rate Limiting : anon (60/min), user (300/min), auth (20/min)
+- Media Limit   : 25 MB max upload size, extension validation
+
+11 Modular Django Apps (apps/):
+ 1. core          - TimeStampedModel (UUID PK), pagination,
+                    IsOwnerOrReadOnly, IsAdminRole, health/ready/search.
+ 2. accounts      - Custom User model (user/moderator/admin), JWT auth,
+                    password change, deactivate account, admin APIs.
+ 3. profiles      - UserProfile auto-created via signal, avatar/cover
+                    uploads, 7 Instagram privacy/notification booleans.
+ 4. posts         - Feed, Explore, CRUD, #hashtag extraction & trending,
+                    quote sharing, SavedPost bookmarks.
+ 5. media         - PostMedia image/video uploads (local or S3/MinIO).
+ 6. likes         - Atomic F("likes_count") toggle + unique constraint.
+ 7. comments      - Nested replies (parent FK), delete, enforces
+                    author allow_comments preference.
+ 8. followers     - Follow/unfollow toggle, followers/following lists.
+ 9. stories       - 24h TTL (expires_at), views counter, hourly Celery
+                    Beat task cleanup_expired_stories.
+10. chat          - Conversation & Message REST APIs + ChatConsumer
+                    WebSocket (/ws/chat/<id>/) with typing events and
+                    allow_messages_from_everyone enforcement.
+11. notifications - NotificationConsumer WebSocket (/ws/notifications/)
+                    respecting per-type notification preferences.
+
+
+5. DATABASE ARCHITECTURE (POSTGRESQL 16 + REDIS 7)
+--------------------------------------------------------------------
+Engines:
+- Primary RDBMS : PostgreSQL 16 (connectx DB)
+                  Docker volume: postgres_data
+                  Kubernetes: StatefulSet + 5Gi PVC
+- Redis 7       : DB 0 = Cache & Django Channels WebSocket layer
+                  DB 1 = Celery Broker
+                  DB 2 = Celery Result Backend
+- SQLite Mode   : db.sqlite3 when USE_SQLITE=True; :memory: in pytest
+
+12 Database Models, Constraints & Indexes:
+ 1. User (accounts_user)
+    - UUID PK, unique username, unique email, role
+    - Indexes: username, email, role
+ 2. UserProfile (profiles_userprofile)
+    - UUID PK, OneToOne user, display_name, bio, avatar, cover_image,
+      is_private, show_activity_status, allow_messages_from_everyone,
+      allow_comments, notify_likes/comments/follows/messages
+ 3. Post (posts_post)
+    - UUID PK, FK author, self-FK shared_post, visibility, counters
+    - Indexes: (author, -created_at), (-created_at)
+ 4. PostMedia (media_postmedia)
+    - UUID PK, FK post, file, media_type (image/video), order, size
+    - Index: (post, order)
+ 5. SavedPost (posts_savedpost)
+    - UUID PK, Unique (user, post)
+    - Index: (user, -created_at)
+ 6. Like (likes_like)
+    - UUID PK, Unique (user, post)
+    - Index: (post, user)
+ 7. Comment (comments_comment)
+    - UUID PK, FK post, FK author, self-FK parent
+    - Index: (post, created_at)
+ 8. Follow (followers_follow)
+    - UUID PK, Unique (follower, following), Check (follower != following)
+    - Indexes: follower, following
+ 9. Story (stories_story)
+    - UUID PK, FK author, media_file, 24h expires_at, views_count
+    - Index: (author, expires_at)
+10. Conversation (chat_conversation)
+    - UUID PK, Unique (participant_one, participant_two)
+    - Index: (-last_message_at)
+11. Message (chat_message)
+    - UUID PK, FK conversation, FK sender, content, is_read
+    - Index: (conversation, created_at)
+12. Notification (notifications_notification)
+    - UUID PK, FK recipient, FK actor, notification_type, is_read
+    - Index: (recipient, is_read, -created_at)
+
+
+6. SECURITY, CI/CD & GITOPS SUMMARY
+--------------------------------------------------------------------
+- Security    : PBKDF2 password hashing, JWT rotation & blacklisting,
+                non-root containers (connectx & nginx-unprivileged),
+                ClusterIP-only DB/Redis with Kubernetes NetworkPolicies.
+- Jenkins CI  : 13-stage pipeline (Checkout -> Deps -> Vitest & Pytest
+                -> Lint -> Docker Build -> Trivy Scan -> Git SHA Tag ->
+                Push to arya51090 -> Update connectx-gitops -> Argo CD).
+- Kubernetes  : 25 base manifests + development & production overlays,
+                HPA autoscaling, PDB, ResourceQuota & LimitRange.
+- Monitoring  : Prometheus /metrics scraping, Grafana dashboards, and
+                Loki + Promtail log aggregation.
+
+====================================================================
+End of ConnectX Report
+====================================================================

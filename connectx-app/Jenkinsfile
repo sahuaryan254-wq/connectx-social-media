@@ -8,16 +8,21 @@ pipeline {
     }
 
     parameters {
-        string(name: 'DOCKERHUB_NAMESPACE', defaultValue: 'arya51090', description: 'Docker Hub namespace/organization')
-        string(name: 'GITOPS_REPO_URL', defaultValue: 'github.com/sahuaryan254-wq/connectx-gitops.git', description: 'GitOps repository URL without https://')
-        choice(name: 'TARGET_ENV', choices: ['development', 'production'], description: 'Target GitOps overlay to update')
-        string(name: 'ARGOCD_SERVER', defaultValue: 'argocd-server.argocd.svc.cluster.local', description: 'Argo CD server address for sync verification')
+        string(name: 'DOCKERHUB_NAMESPACE', defaultValue: 'arya51090', description: 'Docker Hub username/namespace')
+        string(name: 'GITOPS_REPO_URL', defaultValue: 'github.com/sahuaryan254-wq/connectx-social-media.git', description: 'GitOps repository URL without https://')
+        string(name: 'GITOPS_BRANCH', defaultValue: 'main', description: 'Target branch of the GitOps repository')
+        choice(name: 'TARGET_ENV', choices: ['development', 'production'], description: 'Target Kustomize overlay to update')
+        booleanParam(name: 'VERIFY_ARGOCD_CLI', defaultValue: false, description: 'Enable if argocd CLI and argocd-auth-token credential are configured on Jenkins')
+        string(name: 'ARGOCD_SERVER', defaultValue: 'argocd-server.argocd.svc.cluster.local', description: 'Argo CD server URL (only used when VERIFY_ARGOCD_CLI=true)')
+        string(name: 'ARGOCD_APP_NAME', defaultValue: 'connect-app', description: 'Argo CD Application name (e.g. connect-app or connectx-dev)')
     }
 
     environment {
         FRONTEND_IMAGE = "${params.DOCKERHUB_NAMESPACE}/connectx-frontend"
         BACKEND_IMAGE  = "${params.DOCKERHUB_NAMESPACE}/connectx-backend"
         GIT_SHA        = ""
+        APP_DIR        = "."
+        GITOPS_SUBDIR  = "overlays"
     }
 
     stages {
@@ -26,7 +31,8 @@ pipeline {
                 checkout scm
                 script {
                     env.GIT_SHA = sh(script: 'git rev-parse --short=12 HEAD', returnStdout: true).trim()
-                    echo "Building ConnectX commit SHA: ${env.GIT_SHA}"
+                    env.APP_DIR = fileExists('connectx-app/frontend/package.json') ? 'connectx-app' : '.'
+                    echo "Building ConnectX commit SHA: ${env.GIT_SHA} (APP_DIR=${env.APP_DIR})"
                 }
             }
         }
@@ -35,14 +41,14 @@ pipeline {
             parallel {
                 stage('Frontend Dependencies') {
                     steps {
-                        dir('frontend') {
+                        dir("${env.APP_DIR}/frontend") {
                             sh 'if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi'
                         }
                     }
                 }
                 stage('Backend Dependencies') {
                     steps {
-                        dir('backend') {
+                        dir("${env.APP_DIR}/backend") {
                             sh '''
                                 python3 -m venv .venv
                                 . .venv/bin/activate
@@ -55,18 +61,18 @@ pipeline {
             }
         }
 
-        stage('3. Frontend Tests') {
+        stage('3. Frontend Tests & Build') {
             steps {
-                dir('frontend') {
+                dir("${env.APP_DIR}/frontend") {
                     sh 'npm test'
                     sh 'npm run build'
                 }
             }
         }
 
-        stage('4. Backend Tests') {
+        stage('4. Backend Tests & Migration Check') {
             steps {
-                dir('backend') {
+                dir("${env.APP_DIR}/backend") {
                     sh '''
                         . .venv/bin/activate
                         python manage.py check --settings=config.settings.test
@@ -81,14 +87,14 @@ pipeline {
             parallel {
                 stage('Frontend ESLint') {
                     steps {
-                        dir('frontend') {
+                        dir("${env.APP_DIR}/frontend") {
                             sh 'npm run lint'
                         }
                     }
                 }
                 stage('Backend Flake8') {
                     steps {
-                        dir('backend') {
+                        dir("${env.APP_DIR}/backend") {
                             sh '''
                                 . .venv/bin/activate
                                 flake8 .
@@ -101,21 +107,23 @@ pipeline {
 
         stage('6. Docker Build') {
             steps {
-                sh """
-                    docker build -t ${FRONTEND_IMAGE}:build-${env.GIT_SHA} ./frontend
-                    docker build -t ${BACKEND_IMAGE}:build-${env.GIT_SHA} ./backend
-                """
+                dir("${env.APP_DIR}") {
+                    sh """
+                        docker build -t ${FRONTEND_IMAGE}:build-${env.GIT_SHA} ./frontend
+                        docker build -t ${BACKEND_IMAGE}:build-${env.GIT_SHA} ./backend
+                    """
+                }
             }
         }
 
-        stage('7. Image Security Scan') {
+        stage('7. Image Security Scan (Trivy)') {
             steps {
                 sh """
                     if command -v trivy >/dev/null 2>&1; then
                         trivy image --exit-code 0 --severity HIGH,CRITICAL --no-progress ${FRONTEND_IMAGE}:build-${env.GIT_SHA}
                         trivy image --exit-code 0 --severity HIGH,CRITICAL --no-progress ${BACKEND_IMAGE}:build-${env.GIT_SHA}
                     else
-                        echo "Trivy not installed on agent; skipping vulnerability scan (install trivy for strict enforcement)."
+                        echo "Trivy not installed on agent; skipping vulnerability scan."
                     fi
                 """
             }
@@ -126,6 +134,8 @@ pipeline {
                 sh """
                     docker tag ${FRONTEND_IMAGE}:build-${env.GIT_SHA} ${FRONTEND_IMAGE}:${env.GIT_SHA}
                     docker tag ${BACKEND_IMAGE}:build-${env.GIT_SHA} ${BACKEND_IMAGE}:${env.GIT_SHA}
+                    docker tag ${FRONTEND_IMAGE}:build-${env.GIT_SHA} ${FRONTEND_IMAGE}:dev-latest
+                    docker tag ${BACKEND_IMAGE}:build-${env.GIT_SHA} ${BACKEND_IMAGE}:dev-latest
                 """
             }
         }
@@ -144,59 +154,75 @@ pipeline {
 
         stage('10. Push Frontend Image') {
             steps {
-                sh "docker push ${FRONTEND_IMAGE}:${env.GIT_SHA}"
+                sh """
+                    docker push ${FRONTEND_IMAGE}:${env.GIT_SHA}
+                    docker push ${FRONTEND_IMAGE}:dev-latest
+                """
             }
         }
 
         stage('11. Push Backend Image') {
             steps {
-                sh "docker push ${BACKEND_IMAGE}:${env.GIT_SHA}"
+                sh """
+                    docker push ${BACKEND_IMAGE}:${env.GIT_SHA}
+                    docker push ${BACKEND_IMAGE}:dev-latest
+                """
             }
         }
 
-        stage('12. Update GitOps Repository') {
+        stage('12. Update GitOps Repository for Argo CD') {
             steps {
                 withCredentials([usernamePassword(
                     credentialsId: 'github-gitops-token',
                     usernameVariable: 'GIT_USER',
                     passwordVariable: 'GIT_TOKEN'
                 )]) {
-                    sh """
+                    sh '''
+                        set +x
                         rm -rf gitops-checkout
-                        git clone https://\${GIT_USER}:\${GIT_TOKEN}@${params.GITOPS_REPO_URL} gitops-checkout
-                        cd gitops-checkout/overlays/${params.TARGET_ENV}
+                        git clone --branch "''' + params.GITOPS_BRANCH + '''" "https://${GIT_USER}:${GIT_TOKEN}@''' + params.GITOPS_REPO_URL + '''" gitops-checkout
+                        set -x
 
-                        sed -i "s|newName: .*connectx-frontend|newName: ${FRONTEND_IMAGE}|g" kustomization.yaml
-                        sed -i "s|newName: .*connectx-backend|newName: ${BACKEND_IMAGE}|g" kustomization.yaml
-                        sed -i "s|newTag: .*|newTag: ${env.GIT_SHA}|g" kustomization.yaml
+                        if [ -d "gitops-checkout/connectx-gitops/overlays/''' + params.TARGET_ENV + '''" ]; then
+                            cd "gitops-checkout/connectx-gitops/overlays/''' + params.TARGET_ENV + '''"
+                        else
+                            cd "gitops-checkout/overlays/''' + params.TARGET_ENV + '''"
+                        fi
+
+                        sed -i "s|newName: .*connectx-frontend|newName: ''' + env.FRONTEND_IMAGE + '''|g" kustomization.yaml
+                        sed -i "s|newName: .*connectx-backend|newName: ''' + env.BACKEND_IMAGE + '''|g" kustomization.yaml
+                        sed -i "s|newTag: .*|newTag: ''' + env.GIT_SHA + '''|g" kustomization.yaml
 
                         git config user.name "jenkins-ci"
                         git config user.email "jenkins-ci@connectx.local"
                         git add kustomization.yaml
                         if ! git diff --cached --quiet; then
-                            git commit -m "ci: update ${params.TARGET_ENV} images to ${env.GIT_SHA}"
-                            git push origin main
+                            git commit -m "ci: update ''' + params.TARGET_ENV + ''' images to ''' + env.GIT_SHA + ''' [skip ci]"
+                            git push origin "''' + params.GITOPS_BRANCH + '''"
                         else
                             echo "No GitOps manifest changes detected."
                         fi
-                    """
+                    '''
                 }
             }
         }
 
-        stage('13. Trigger & Verify Argo CD Sync') {
+        stage('13. Verify Argo CD Sync') {
             steps {
                 script {
-                    def appName = params.TARGET_ENV == 'production' ? 'connectx-production' : 'connectx-dev'
-                    withCredentials([string(credentialsId: 'argocd-auth-token', variable: 'ARGOCD_AUTH_TOKEN')]) {
-                        sh """
-                            if command -v argocd >/dev/null 2>&1; then
-                                argocd app get ${appName} --server ${params.ARGOCD_SERVER} --auth-token "\${ARGOCD_AUTH_TOKEN}" --grpc-web --refresh || true
-                                argocd app wait ${appName} --server ${params.ARGOCD_SERVER} --auth-token "\${ARGOCD_AUTH_TOKEN}" --grpc-web --sync --health --timeout 300
-                            else
-                                echo "Argo CD CLI not installed on Jenkins agent; Argo CD will reconcile ${appName} automatically via Git polling/webhook."
-                            fi
-                        """
+                    if (params.VERIFY_ARGOCD_CLI) {
+                        withCredentials([string(credentialsId: 'argocd-auth-token', variable: 'ARGOCD_AUTH_TOKEN')]) {
+                            sh """
+                                if command -v argocd >/dev/null 2>&1; then
+                                    argocd app get ${params.ARGOCD_APP_NAME} --server ${params.ARGOCD_SERVER} --auth-token "\${ARGOCD_AUTH_TOKEN}" --grpc-web --refresh || true
+                                    argocd app wait ${params.ARGOCD_APP_NAME} --server ${params.ARGOCD_SERVER} --auth-token "\${ARGOCD_AUTH_TOKEN}" --grpc-web --sync --health --timeout 300
+                                else
+                                    echo "Argo CD CLI not found; Argo CD will auto-sync from Git."
+                                fi
+                            """
+                        }
+                    } else {
+                        echo "GitOps repo updated to tag ${env.GIT_SHA}. Argo CD (${params.ARGOCD_APP_NAME}) will auto-sync from Git."
                     }
                 }
             }
@@ -209,10 +235,10 @@ pipeline {
             sh 'rm -rf gitops-checkout || true'
         }
         success {
-            echo "ConnectX CI/CD succeeded for commit ${env.GIT_SHA}."
+            echo "ConnectX CI succeeded for commit ${env.GIT_SHA}. Argo CD will deploy ${env.GIT_SHA}."
         }
         failure {
-            echo "ConnectX CI/CD failed. Check stage logs for details."
+            echo "ConnectX CI failed. Check stage logs for details."
         }
     }
 }

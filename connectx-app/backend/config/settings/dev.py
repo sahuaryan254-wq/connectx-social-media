@@ -4,8 +4,10 @@ from .base import *  # noqa: F401, F403
 
 DEBUG = True
 
-# Allow SQLite + in-memory cache/channels fallback for quick local dev without Postgres/Redis
-if os.getenv("USE_SQLITE", "False").lower() in ("true", "1", "yes"):
+# Use persistent SQLite + in-memory cache/channels automatically when POSTGRES_HOST is unset
+# or USE_SQLITE=True; otherwise connect to PostgreSQL + Redis (Docker/local).
+_use_sqlite_default = "True" if not os.getenv("POSTGRES_HOST") else "False"
+if os.getenv("USE_SQLITE", _use_sqlite_default).lower() in ("true", "1", "yes"):
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",

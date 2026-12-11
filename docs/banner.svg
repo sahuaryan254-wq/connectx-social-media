@@ -1,0 +1,69 @@
+<svg width="1100" height="260" viewBox="0 0 1100 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1100" y2="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#130f26" />
+      <stop offset="55%" stop-color="#1b1438" />
+      <stop offset="100%" stop-color="#1e1529" />
+    </linearGradient>
+    <radialGradient id="glowRight" cx="0.82" cy="0.4" r="0.42">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glowLeft" cx="0.18" cy="0.5" r="0.4">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="titleGrad" x1="250" y1="70" x2="720" y2="70" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#a855f7" />
+      <stop offset="55%" stop-color="#ec4899" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+    <linearGradient id="logoGrad" x1="56" y1="204" x2="204" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f59e0b" />
+      <stop offset="40%" stop-color="#f43f5e" />
+      <stop offset="75%" stop-color="#d946ef" />
+      <stop offset="100%" stop-color="#6366f1" />
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <rect width="1100" height="260" rx="20" fill="url(#bgGrad)" />
+  <rect width="1100" height="260" rx="20" fill="url(#grid)" />
+  <rect width="1100" height="260" rx="20" fill="url(#glowLeft)" />
+  <rect width="1100" height="260" rx="20" fill="url(#glowRight)" />
+  <rect x="1" y="1" width="1098" height="258" rx="19" stroke="#ffffff" stroke-opacity="0.12" />
+
+  <!-- Left App Icon Card -->
+  <rect x="44" y="44" width="172" height="172" rx="28" fill="#09090f" stroke="#a855f7" stroke-opacity="0.45" stroke-width="2" />
+  <rect x="74" y="74" width="112" height="112" rx="28" fill="url(#logoGrad)" />
+  <rect x="86" y="86" width="88" height="88" rx="20" stroke="#ffffff" stroke-width="4" stroke-opacity="0.92" />
+  <path d="M110 110L150 150M150 110L110 150" stroke="#ffffff" stroke-width="7" stroke-linecap="round" />
+  <circle cx="158" cy="102" r="5" fill="#ffffff" />
+
+  <!-- Title & Subtitle -->
+  <text x="252" y="100" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="48" font-weight="800" fill="url(#titleGrad)">
+    ConnectX Platform
+  </text>
+  <text x="254" y="134" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="18" fill="#cbd5e1">
+    Full-Stack Social Media · DevOps · Kubernetes · Argo CD GitOps
+  </text>
+
+  <!-- 4 Stat Pills -->
+  <rect x="252" y="158" width="185" height="58" rx="12" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.14" />
+  <text x="344" y="184" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="18" font-weight="800" fill="#ffffff">14 Pages</text>
+  <text x="344" y="204" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#94a3b8" letter-spacing="1">REACT + VITE</text>
+
+  <rect x="453" y="158" width="185" height="58" rx="12" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.14" />
+  <text x="545" y="184" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="18" font-weight="800" fill="#ffffff">11 Apps</text>
+  <text x="545" y="204" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#94a3b8" letter-spacing="1">DJANGO + WS</text>
+
+  <rect x="654" y="158" width="185" height="58" rx="12" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.14" />
+  <text x="746" y="184" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="18" font-weight="800" fill="#ffffff">13 Stages</text>
+  <text x="746" y="204" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#94a3b8" letter-spacing="1">JENKINS CI</text>
+
+  <rect x="855" y="158" width="195" height="58" rx="12" fill="#ffffff" fill-opacity="0.05" stroke="#ffffff" stroke-opacity="0.14" />
+  <text x="952" y="184" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="18" font-weight="800" fill="#ffffff">25+ K8s</text>
+  <text x="952" y="204" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" fill="#94a3b8" letter-spacing="1">ARGO CD GITOPS</text>
+</svg>

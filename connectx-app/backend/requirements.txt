@@ -12,6 +12,7 @@ channels-redis==4.2.1
 daphne==4.1.2
 celery==5.4.0
 redis==5.2.1
+django-redis==5.4.0
 psycopg[binary]==3.2.3
 Pillow==11.0.0
 gunicorn==23.0.0

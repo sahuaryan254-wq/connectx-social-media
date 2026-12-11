@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ConnectX — Frontend, Backend & Database Project Report</title>
+    <style>
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+        background: #0b0f19;
+        color: #f8fafc;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 24px;
+        background: #0f172a;
+        border-bottom: 1px solid #26334d;
+      }
+      .toolbar button {
+        background: linear-gradient(90deg, #d946ef, #f43f5e, #f59e0b);
+        color: #fff;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 999px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .slide {
+        max-width: 1120px;
+        min-height: 680px;
+        margin: 24px auto;
+        padding: 34px 40px;
+        background: #131b2e;
+        border: 1px solid #26334d;
+        border-radius: 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        page-break-after: always;
+        break-after: page;
+      }
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #f472b6;
+        background: rgba(217, 70, 239, 0.12);
+        border: 1px solid rgba(217, 70, 239, 0.3);
+        padding: 4px 12px;
+        border-radius: 999px;
+      }
+      h1 {
+        font-size: 40px;
+        margin: 14px 0 8px;
+        line-height: 1.15;
+      }
+      h2 {
+        font-size: 26px;
+        margin: 8px 0 14px;
+        color: #fff;
+      }
+      h3 {
+        font-size: 15px;
+        margin: 0 0 8px;
+        color: #38bdf8;
+      }
+      p, li {
+        font-size: 14px;
+        line-height: 1.55;
+        color: #cbd5e1;
+      }
+      .grad {
+        background: linear-gradient(90deg, #f59e0b, #f43f5e, #d946ef);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+      .box {
+        background: #0b1120;
+        border: 1px solid #23304c;
+        border-radius: 12px;
+        padding: 16px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.5px;
+      }
+      th, td {
+        text-align: left;
+        padding: 7px 10px;
+        border-bottom: 1px solid #23304c;
+      }
+      th {
+        color: #38bdf8;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      code {
+        background: rgba(99, 102, 241, 0.16);
+        color: #e0e7ff;
+        padding: 1px 6px;
+        border-radius: 5px;
+        font-size: 12px;
+      }
+      .footer {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        color: #64748b;
+        border-top: 1px solid #23304c;
+        padding-top: 10px;
+        margin-top: 16px;
+      }
+      @media print {
+        body {
+          background: #0b0f19;
+        }
+        .toolbar {
+          display: none;
+        }
+        .slide {
+          margin: 0;
+          max-width: 100%;
+          min-height: 185mm;
+          border-radius: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar">
+      <span><strong>ConnectX PPT &amp; Project Report</strong> — Click button or press Ctrl+P → Save as PDF (Landscape)</span>
+      <button onclick="window.print()">Download / Save as PDF</button>
+    </div>
+
+    <!-- SLIDE 1 -->
+    <section class="slide">
+      <div>
+        <span class="tag">Project Technical Report</span>
+        <div style="margin-top: 48px;">
+          <h1>Connect<span class="grad">X</span></h1>
+          <h2 style="color:#cbd5e1;font-weight:500;">Full-Stack Social Media Platform — Frontend, Backend &amp; Database Report</h2>
+          <p style="max-width:740px;font-size:16px;margin-top:16px;">
+            Production-style Instagram/Facebook-inspired social media platform built with React, Vite, Tailwind CSS,
+            Django, DRF, Django Channels, Celery, PostgreSQL 16, Redis 7, Docker, Jenkins CI, Kubernetes &amp; Argo CD GitOps.
+          </p>
+        </div>
+        <div class="grid-3" style="margin-top: 32px;">
+          <div class="box">
+            <h3>Frontend</h3>
+            <p>React 18.3, Vite 6.0, Tailwind CSS 3.4, Axios 1.7, React Router 6, WebSockets, Vitest (14 Pages)</p>
+          </div>
+          <div class="box">
+            <h3>Backend</h3>
+            <p>Python 3.12, Django 5.1.4, DRF 3.15, SimpleJWT, Channels 4.2 + Daphne, Celery 5.4 (11 Apps)</p>
+          </div>
+          <div class="box">
+            <h3>Database &amp; Infra</h3>
+            <p>PostgreSQL 16, Redis 7, SQLite Dev/Test Fallback, Docker Compose, Kubernetes, Argo CD, Prometheus &amp; Loki</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>ConnectX Social Media Platform</span><span>Slide 1 / 8</span></div>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide">
+      <div>
+        <span class="tag">System Architecture</span>
+        <h2>End-to-End Request, Real-Time &amp; Async Flow</h2>
+        <div class="box" style="margin-top: 12px; text-align: center;">
+          <svg viewBox="0 0 980 280" width="100%" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 Z" fill="#38bdf8" />
+              </marker>
+            </defs>
+            <rect x="20" y="95" width="150" height="80" rx="12" fill="#1e293b" stroke="#f43f5e" stroke-width="2" />
+            <text x="95" y="130" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">Browser / Client</text>
+            <text x="95" y="152" fill="#94a3b8" font-size="11" text-anchor="middle">React 18 SPA + WS</text>
+
+            <rect x="225" y="95" width="160" height="80" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+            <text x="305" y="130" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">Nginx / Ingress</text>
+            <text x="305" y="152" fill="#94a3b8" font-size="11" text-anchor="middle">/, /api, /ws, /media</text>
+
+            <rect x="445" y="25" width="190" height="75" rx="12" fill="#1e293b" stroke="#d946ef" stroke-width="2" />
+            <text x="540" y="58" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">Frontend Container</text>
+            <text x="540" y="78" fill="#94a3b8" font-size="11" text-anchor="middle">Nginx Unprivileged :8080</text>
+
+            <rect x="445" y="155" width="190" height="90" rx="12" fill="#1e293b" stroke="#f59e0b" stroke-width="2" />
+            <text x="540" y="190" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">Django + Daphne ASGI</text>
+            <text x="540" y="210" fill="#94a3b8" font-size="11" text-anchor="middle">DRF REST + Channels WS :8000</text>
+            <text x="540" y="228" fill="#38bdf8" font-size="10" text-anchor="middle">Prometheus /metrics &amp; Swagger</text>
+
+            <rect x="720" y="25" width="230" height="75" rx="12" fill="#0f172a" stroke="#22c55e" stroke-width="2" />
+            <text x="835" y="58" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">PostgreSQL 16</text>
+            <text x="835" y="78" fill="#94a3b8" font-size="11" text-anchor="middle">12 Tables · StatefulSet + PVC :5432</text>
+
+            <rect x="720" y="120" width="230" height="70" rx="12" fill="#0f172a" stroke="#ef4444" stroke-width="2" />
+            <text x="835" y="150" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">Redis 7</text>
+            <text x="835" y="170" fill="#94a3b8" font-size="11" text-anchor="middle">Cache · Channels · Celery Broker :6379</text>
+
+            <rect x="720" y="210" width="230" height="58" rx="12" fill="#1e293b" stroke="#818cf8" stroke-width="2" />
+            <text x="835" y="236" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">Celery Worker + Beat</text>
+            <text x="835" y="253" fill="#94a3b8" font-size="10" text-anchor="middle">Hourly Story Expiration Cleanup</text>
+
+            <line x1="170" y1="135" x2="222" y2="135" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)" />
+            <line x1="385" y1="120" x2="442" y2="65" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)" />
+            <line x1="385" y1="150" x2="442" y2="195" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)" />
+            <line x1="635" y1="178" x2="716" y2="65" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)" />
+            <line x1="635" y1="200" x2="716" y2="155" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)" />
+            <line x1="835" y1="190" x2="835" y2="208" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr)" />
+          </svg>
+        </div>
+        <div class="grid-3" style="margin-top:14px;">
+          <div class="box"><h3>HTTP &amp; Auth</h3><p>JWT Bearer tokens (30m access / 7d refresh) with automatic Axios refresh queue.</p></div>
+          <div class="box"><h3>WebSockets</h3><p>JWT-authenticated Channels consumers for <code>/ws/chat/&lt;id&gt;/</code> &amp; <code>/ws/notifications/</code>.</p></div>
+          <div class="box"><h3>Async Tasks</h3><p>Celery Beat cleans expired 24-hour stories hourly via Redis broker.</p></div>
+        </div>
+      </div>
+      <div class="footer"><span>ConnectX Architecture</span><span>Slide 2 / 8</span></div>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide">
+      <div>
+        <span class="tag">Frontend Architecture</span>
+        <h2>React 18 + Vite 6 + Tailwind CSS (Instagram-Inspired UI)</h2>
+        <div class="grid-2">
+          <div class="box">
+            <h3>Core Modules &amp; Contexts</h3>
+            <ul>
+              <li><code>src/api/client.js</code>: Axios instance with automatic JWT refresh queue &amp; <code>buildWsUrl()</code> helper.</li>
+              <li><code>src/api/endpoints.js</code>: Typed endpoint groups (auth, profile, post, follow, story, chat, notification, search).</li>
+              <li><code>src/context/AuthContext.jsx</code>: Auth hydration, login/register/logout, live WebSocket notification unread badge.</li>
+              <li><code>src/context/ThemeContext.jsx</code>: 1-click Dark &amp; Light mode persisted in <code>localStorage</code>.</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>Reusable UI Components</h3>
+            <ul>
+              <li><code>ConnectXLogo.jsx</code>: Custom SVG gradient brand mark.</li>
+              <li><code>AuthShowcase.jsx</code>: Split-screen Instagram-style hero collage.</li>
+              <li><code>Layout.jsx</code>: Responsive desktop sidebar + mobile top/bottom nav.</li>
+              <li><code>StoryBar.jsx</code>: Horizontal IG gradient-ring story tray.</li>
+              <li><code>PostCard.jsx</code>: Double-tap heart burst, edit caption, quote repost, nested replies, bookmarks &amp; <code>#hashtag</code> links.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>Frontend Stack &amp; Components</span><span>Slide 3 / 8</span></div>
+    </section>
+
+    <!-- SLIDE 4 -->
+    <section class="slide">
+      <div>
+        <span class="tag">Frontend Pages</span>
+        <h2>All 14 Application Routes &amp; Functional Coverage</h2>
+        <table>
+          <thead>
+            <tr><th>#</th><th>Route</th><th>Page</th><th>Features</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td><code>/</code></td><td>LandingPage</td><td>Brand hero, highlights &amp; Auth CTAs</td></tr>
+            <tr><td>2</td><td><code>/login</code></td><td>LoginPage</td><td>Split-screen IG login, password toggle, JWT auth</td></tr>
+            <tr><td>3</td><td><code>/register</code></td><td>RegisterPage</td><td>Account creation with password validation</td></tr>
+            <tr><td>4</td><td><code>/feed</code></td><td>HomeFeedPage</td><td>Stories tray, quick post composer, personalized feed, Suggested Creators, Trending Hashtags</td></tr>
+            <tr><td>5</td><td><code>/explore</code></td><td>ExplorePage</td><td>3-column IG photo/video grid, hover counts, hashtag filter, Post Modal</td></tr>
+            <tr><td>6</td><td><code>/profile/:username</code></td><td>UserProfilePage</td><td>IG profile header, Followers/Following modal, Posts Grid / Feed / Saved tabs</td></tr>
+            <tr><td>7</td><td><code>/profile/edit</code></td><td>EditProfilePage</td><td>Avatar &amp; cover upload, bio, website, location, privacy</td></tr>
+            <tr><td>8</td><td><code>/create</code></td><td>CreatePostPage</td><td>Multi-image/video preview &amp; visibility (Public / Followers)</td></tr>
+            <tr><td>9</td><td><code>/stories</code></td><td>StoriesPage</td><td>24h photo/video story upload, view counter &amp; delete</td></tr>
+            <tr><td>10</td><td><code>/notifications</code></td><td>NotificationsPage</td><td>Real-time alerts, mark single / all read</td></tr>
+            <tr><td>11</td><td><code>/messages</code></td><td>MessagesPage</td><td>WebSocket 1-to-1 chat, live typing indicator, unread badges</td></tr>
+            <tr><td>12</td><td><code>/search</code></td><td>SearchPage</td><td>Unified user &amp; public post search</td></tr>
+            <tr><td>13</td><td><code>/settings</code></td><td>SettingsPage</td><td>8-section IG Settings (Privacy, Notifications, Comments/DMs, Security, Theme, Deactivate)</td></tr>
+            <tr><td>14</td><td><code>/admin</code></td><td>AdminDashboardPage</td><td>Platform KPIs, user suspend/activate &amp; post moderation</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="footer"><span>Frontend Routes (14/14 Connected to Real APIs)</span><span>Slide 4 / 8</span></div>
+    </section>
+
+    <!-- SLIDE 5 -->
+    <section class="slide">
+      <div>
+        <span class="tag">Backend Architecture</span>
+        <h2>Django 5.1 + DRF + Channels + Celery (11 Modular Apps)</h2>
+        <table>
+          <thead>
+            <tr><th>App</th><th>API Prefix / Responsibility</th><th>Key Features</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>core</code></td><td><code>/api/v1/health/</code>, <code>/ready/</code>, <code>/search/</code></td><td><code>TimeStampedModel</code> (UUID PK), pagination, permissions, Prometheus <code>/metrics</code></td></tr>
+            <tr><td><code>accounts</code></td><td><code>/api/v1/auth/*</code></td><td>Custom <code>User</code> (<code>user</code>/<code>moderator</code>/<code>admin</code>), JWT login/register/logout/deactivate, admin APIs</td></tr>
+            <tr><td><code>profiles</code></td><td><code>/api/v1/profiles/*</code></td><td>Auto-created <code>UserProfile</code> signal, media uploads, 7 IG setting booleans</td></tr>
+            <tr><td><code>posts</code></td><td><code>/api/v1/posts/*</code></td><td>Feed, Explore, CRUD, <code>#hashtags</code> &amp; trending, quote repost, <code>SavedPost</code> bookmarks</td></tr>
+            <tr><td><code>media</code></td><td><code>/api/v1/media/upload/</code></td><td><code>PostMedia</code> image/video validator, 25 MB limit, local or S3/MinIO storage</td></tr>
+            <tr><td><code>likes</code></td><td><code>/api/v1/likes/toggle/&lt;id&gt;/</code></td><td>Atomic <code>F("likes_count")</code> updates + unique constraint</td></tr>
+            <tr><td><code>comments</code></td><td><code>/api/v1/comments/*</code></td><td>Nested replies (<code>parent</code> FK), delete, enforces <code>allow_comments</code></td></tr>
+            <tr><td><code>followers</code></td><td><code>/api/v1/followers/*</code></td><td>Follow/unfollow toggle, followers/following lists, self-follow check</td></tr>
+            <tr><td><code>stories</code></td><td><code>/api/v1/stories/*</code></td><td>24h expiration, view counter, Celery Beat <code>cleanup_expired_stories</code></td></tr>
+            <tr><td><code>chat</code></td><td><code>/api/v1/chat/*</code> &amp; <code>/ws/chat/&lt;id&gt;/</code></td><td><code>ChatConsumer</code> WebSocket, typing indicator, enforces <code>allow_messages_from_everyone</code></td></tr>
+            <tr><td><code>notifications</code></td><td><code>/api/v1/notifications/*</code> &amp; <code>/ws/notifications/</code></td><td>Real-time WebSocket push respecting per-type notification preferences</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="footer"><span>Backend API Docs: /api/docs/ (Swagger) &amp; /api/redoc/</span><span>Slide 5 / 8</span></div>
+    </section>
+
+    <!-- SLIDE 6 -->
+    <section class="slide">
+      <div>
+        <span class="tag">Database Architecture</span>
+        <h2>PostgreSQL 16 + Redis 7 &amp; Entity Relationships (12 Models)</h2>
+        <div class="grid-2">
+          <div class="box">
+            <h3>Storage &amp; Engines</h3>
+            <ul>
+              <li><strong>PostgreSQL 16:</strong> Primary relational DB (<code>connectx</code>) running on Docker volume <code>postgres_data</code> &amp; Kubernetes StatefulSet (<code>5Gi</code> PVC).</li>
+              <li><strong>Redis 7:</strong> DB <code>0</code> (Cache &amp; Django Channels layer), DB <code>1</code> (Celery Broker), DB <code>2</code> (Celery Results).</li>
+              <li><strong>SQLite Fallback:</strong> <code>db.sqlite3</code> when <code>USE_SQLITE=True</code> for quick local dev; <code>:memory:</code> for <code>pytest</code>.</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>Core Relationship Map</h3>
+            <ul>
+              <li><code>User</code> 1↔1 <code>UserProfile</code> (signal auto-created)</li>
+              <li><code>User</code> 1→N <code>Post</code> 1→N <code>PostMedia</code></li>
+              <li><code>Post</code> N↔N <code>User</code> via <code>Like</code>, <code>Comment</code>, <code>SavedPost</code></li>
+              <li><code>User</code> N↔N <code>User</code> via <code>Follow</code> &amp; <code>Conversation</code></li>
+              <li><code>Conversation</code> 1→N <code>Message</code>; <code>User</code> 1→N <code>Story</code> &amp; <code>Notification</code></li>
+            </ul>
+          </div>
+        </div>
+        <table style="margin-top: 12px;">
+          <thead>
+            <tr><th>Model</th><th>Table</th><th>Constraints &amp; Integrity</th><th>Indexes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>User</code></td><td><code>accounts_user</code></td><td>UUID PK, unique <code>username</code> &amp; <code>email</code>, <code>role</code></td><td><code>username</code>, <code>email</code>, <code>role</code></td></tr>
+            <tr><td><code>Post</code> / <code>PostMedia</code></td><td><code>posts_post</code>, <code>media_postmedia</code></td><td>UUID PK, self-FK <code>shared_post</code>, media validator</td><td><code>(author, -created_at)</code>, <code>(post, order)</code></td></tr>
+            <tr><td><code>Like</code> / <code>SavedPost</code></td><td><code>likes_like</code>, <code>posts_savedpost</code></td><td>Unique <code>(user, post)</code></td><td><code>(post, user)</code>, <code>(user, -created_at)</code></td></tr>
+            <tr><td><code>Follow</code></td><td><code>followers_follow</code></td><td>Unique <code>(follower, following)</code>, Check <code>follower != following</code></td><td><code>follower_id</code>, <code>following_id</code></td></tr>
+            <tr><td><code>Story</code></td><td><code>stories_story</code></td><td>UUID PK, 24h <code>expires_at</code> TTL</td><td><code>(author_id, expires_at)</code></td></tr>
+            <tr><td><code>Conversation</code> / <code>Message</code></td><td><code>chat_conversation</code>, <code>chat_message</code></td><td>Unique <code>(participant_one, participant_two)</code></td><td><code>(-last_message_at)</code>, <code>(conversation, created_at)</code></td></tr>
+            <tr><td><code>Notification</code></td><td><code>notifications_notification</code></td><td>UUID PK, <code>notification_type</code>, <code>is_read</code></td><td><code>(recipient, is_read, -created_at)</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="footer"><span>PostgreSQL 16 + Redis 7 Schema Design</span><span>Slide 6 / 8</span></div>
+    </section>
+
+    <!-- SLIDE 7 -->
+    <section class="slide">
+      <div>
+        <span class="tag">Security &amp; DevOps</span>
+        <h2>Security Controls, Docker, Jenkins CI &amp; GitOps</h2>
+        <div class="grid-2">
+          <div class="box">
+            <h3>Application &amp; Container Security</h3>
+            <ul>
+              <li><strong>Auth &amp; Passwords:</strong> Django PBKDF2 hashing, JWT rotation &amp; token blacklisting on logout.</li>
+              <li><strong>API Protection:</strong> DRF rate throttling (<code>auth: 20/m</code>, <code>anon: 60/m</code>, <code>user: 300/m</code>), CORS &amp; CSRF origins, object-level ownership checks.</li>
+              <li><strong>Containers:</strong> Multi-stage builds running as non-root users (<code>connectx</code> &amp; <code>nginx-unprivileged</code> UID 101).</li>
+              <li><strong>K8s Isolation:</strong> ClusterIP-only Postgres &amp; Redis + <code>NetworkPolicy</code> allowing ingress strictly from <code>backend</code> &amp; <code>celery</code>.</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>CI/CD &amp; Kubernetes Architecture</h3>
+            <ul>
+              <li><strong>Jenkins CI (13 Stages):</strong> Checkout → Install → Vitest &amp; Pytest → ESLint &amp; Flake8 → Docker Build → Trivy Scan → Tag Git SHA → Push Docker Hub (<code>arya51090</code>) → Update <code>connectx-gitops</code> → Argo CD Sync.</li>
+              <li><strong>Kubernetes (<code>connectx-gitops</code>):</strong> 25 base manifests + <code>development</code> &amp; <code>production</code> Kustomize overlays, HPA, PDB, ResourceQuota &amp; LimitRange.</li>
+              <li><strong>Observability:</strong> Prometheus <code>/metrics</code> scraping, Grafana dashboards, Loki + Promtail log aggregation.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>Security, CI/CD &amp; Observability</span><span>Slide 7 / 8</span></div>
+    </section>
+
+    <!-- SLIDE 8 -->
+    <section class="slide">
+      <div>
+        <span class="tag">Summary &amp; Q&amp;A</span>
+        <h2>Key Takeaways &amp; Validation Readiness</h2>
+        <div class="grid-2" style="margin-top: 16px;">
+          <div class="box">
+            <h3>What ConnectX Demonstrates</h3>
+            <ul>
+              <li>End-to-end full-stack engineering with real REST + WebSocket APIs across 14 frontend pages and 11 Django apps.</li>
+              <li>Production database modeling with 12 PostgreSQL tables, unique/check constraints, composite indexes, and Redis integration.</li>
+              <li>Clean separation of <code>connectx-app</code> (CI) and <code>connectx-gitops</code> (CD) reconciled automatically by Argo CD.</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>Quick Verification Commands</h3>
+            <ul>
+              <li>Local Docker Compose: <code>docker compose up -d --build</code></li>
+              <li>Backend Tests: <code>pytest</code> &amp; <code>flake8 .</code></li>
+              <li>Frontend Build &amp; Tests: <code>npm test &amp;&amp; npm run build</code></li>
+              <li>Kubernetes Kustomize: <code>kubectl kustomize connectx-gitops/overlays/development</code></li>
+            </ul>
+          </div>
+        </div>
+        <div style="text-align:center;margin-top:42px;">
+          <h2 class="grad" style="font-size:34px;">Thank You! Questions?</h2>
+          <p>Repository: <code>connectx-app</code> &amp; <code>connectx-gitops</code></p>
+        </div>
+      </div>
+      <div class="footer"><span>ConnectX Final Presentation</span><span>Slide 8 / 8</span></div>
+    </section>
+  </body>
+</html>
