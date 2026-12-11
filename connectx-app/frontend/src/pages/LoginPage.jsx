@@ -23,11 +23,15 @@ export default function LoginPage() {
       await login(form);
       navigate("/feed");
     } catch (err) {
-      setError(
-        err.response?.data?.non_field_errors?.[0] ||
-          err.response?.data?.detail ||
-          "Invalid username/email or password."
-      );
+      if (!err.response || err.response.status >= 500) {
+        setError("Backend server unreachable on port 8000. Start Django backend and try again.");
+      } else {
+        setError(
+          err.response?.data?.non_field_errors?.[0] ||
+            err.response?.data?.detail ||
+            "Invalid username/email or password."
+        );
+      }
     } finally {
       setSubmitting(false);
     }
