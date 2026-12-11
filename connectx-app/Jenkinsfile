@@ -1,5 +1,7 @@
 pipeline {
-    agent any
+    agent {
+        label 'my-persnol-agent'
+    }
 
     options {
         timestamps()
