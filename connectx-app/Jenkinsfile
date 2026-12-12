@@ -22,7 +22,7 @@ pipeline {
     environment {
         FRONTEND_IMAGE  = "${params.DOCKERHUB_NAMESPACE}/connectx-frontend"
         BACKEND_IMAGE   = "${params.DOCKERHUB_NAMESPACE}/connectx-backend"
-        DOCKER_BUILDKIT = "1"
+        DOCKER_BUILDKIT = "0"
     }
 
     stages {
