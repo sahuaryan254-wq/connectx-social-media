@@ -8,7 +8,7 @@ echo "=== [1/5] Backend Django check, migrations check & pytest ==="
 cd "$ROOT_DIR/connectx-app/backend"
 python3 -m venv .venv_val || true
 source .venv_val/bin/activate
-pip install -q -r requirements.txt
+pip install -q -r requirements-dev.txt
 python manage.py check --settings=config.settings.test
 python manage.py makemigrations --check --dry-run --settings=config.settings.test
 pytest

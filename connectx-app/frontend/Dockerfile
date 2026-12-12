@@ -7,10 +7,11 @@ WORKDIR /app
 ARG VITE_API_BASE_URL=/api/v1
 ARG VITE_WS_BASE_URL=
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL \
-    VITE_WS_BASE_URL=$VITE_WS_BASE_URL
+    VITE_WS_BASE_URL=$VITE_WS_BASE_URL \
+    NODE_OPTIONS="--max-old-space-size=512"
 
 COPY package*.json ./
-RUN if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+RUN if [ -f package-lock.json ]; then npm ci --no-audit --no-fund --prefer-offline; else npm install --no-audit --no-fund --prefer-offline; fi
 
 COPY . .
 RUN npm run build

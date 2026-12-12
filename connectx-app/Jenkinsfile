@@ -20,8 +20,9 @@ pipeline {
     }
 
     environment {
-        FRONTEND_IMAGE = "${params.DOCKERHUB_NAMESPACE}/connectx-frontend"
-        BACKEND_IMAGE  = "${params.DOCKERHUB_NAMESPACE}/connectx-backend"
+        FRONTEND_IMAGE  = "${params.DOCKERHUB_NAMESPACE}/connectx-frontend"
+        BACKEND_IMAGE   = "${params.DOCKERHUB_NAMESPACE}/connectx-backend"
+        DOCKER_BUILDKIT = "1"
     }
 
     stages {
@@ -48,8 +49,11 @@ pipeline {
                     steps {
                         dir("${env.APP_DIR}/frontend") {
                             sh '''
-                                docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp -v "$(pwd):/app" -w /app node:20-alpine \
-                                    sh -c "if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi"
+                                mkdir -p "$HOME/.cache/connectx-npm"
+                                docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp -e npm_config_cache=/npm-cache \
+                                    -v "$HOME/.cache/connectx-npm:/npm-cache" \
+                                    -v "$(pwd):/app" -w /app node:20-alpine \
+                                    sh -c "if [ -f package-lock.json ]; then npm ci --no-audit --no-fund --prefer-offline; else npm install --no-audit --no-fund --prefer-offline; fi"
                             '''
                         }
                     }
@@ -58,8 +62,11 @@ pipeline {
                     steps {
                         dir("${env.APP_DIR}/backend") {
                             sh '''
-                                docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp -v "$(pwd):/app" -w /app python:3.12-slim \
-                                    sh -c "python -m venv .venv && . .venv/bin/activate && pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir -r requirements.txt"
+                                mkdir -p "$HOME/.cache/connectx-pip"
+                                docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp -e PIP_CACHE_DIR=/pip-cache \
+                                    -v "$HOME/.cache/connectx-pip:/pip-cache" \
+                                    -v "$(pwd):/app" -w /app python:3.12-slim \
+                                    sh -c "python -m venv .venv && . .venv/bin/activate && pip install --prefer-binary -r requirements-dev.txt"
                             '''
                         }
                     }
@@ -71,7 +78,8 @@ pipeline {
             steps {
                 dir("${env.APP_DIR}/frontend") {
                     sh '''
-                        docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp -v "$(pwd):/app" -w /app node:20-alpine \
+                        docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp -e NODE_OPTIONS="--max-old-space-size=512" \
+                            -v "$(pwd):/app" -w /app node:20-alpine \
                             sh -c "npm test && npm run build"
                     '''
                 }
