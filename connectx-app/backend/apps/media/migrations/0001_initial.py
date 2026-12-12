@@ -47,7 +47,7 @@ class Migration(migrations.Migration):
             options={
                 "ordering": ["order", "created_at"],
                 "indexes": [
-                    models.Index(fields=["post", "order"], name="media_postm_post_id_483c63_idx"),
+                    models.Index(fields=["post", "order"], name="media_postm_post_id_dae9f7_idx"),
                 ],
             },
         ),

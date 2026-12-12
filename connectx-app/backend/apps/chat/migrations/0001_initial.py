@@ -39,7 +39,7 @@ class Migration(migrations.Migration):
             ],
             options={
                 "ordering": ["-last_message_at"],
-                "indexes": [models.Index(fields=["-last_message_at"], name="chat_conver_last_me_3f64f1_idx")],
+                "indexes": [models.Index(fields=["-last_message_at"], name="chat_conver_last_me_31163c_idx")],
                 "constraints": [
                     models.UniqueConstraint(
                         fields=("participant_one", "participant_two"),

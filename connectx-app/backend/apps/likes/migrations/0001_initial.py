@@ -37,7 +37,7 @@ class Migration(migrations.Migration):
                 ),
             ],
             options={
-                "indexes": [models.Index(fields=["post", "user"], name="likes_like_post_id_4f4518_idx")],
+                "indexes": [models.Index(fields=["post", "user"], name="likes_like_post_id_3be651_idx")],
                 "constraints": [
                     models.UniqueConstraint(fields=("user", "post"), name="unique_user_post_like"),
                 ],

@@ -49,7 +49,7 @@ class Migration(migrations.Migration):
             ],
             options={
                 "ordering": ["-created_at"],
-                "indexes": [models.Index(fields=["author", "expires_at"], name="stories_sto_author__f4a07e_idx")],
+                "indexes": [models.Index(fields=["author", "expires_at"], name="stories_sto_author__b245e3_idx")],
             },
         ),
     ]

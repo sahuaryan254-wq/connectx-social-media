@@ -37,8 +37,8 @@ class Migration(migrations.Migration):
             ],
             options={
                 "indexes": [
-                    models.Index(fields=["follower"], name="followers_f_followe_80217f_idx"),
-                    models.Index(fields=["following"], name="followers_f_followi_9659f8_idx"),
+                    models.Index(fields=["follower"], name="followers_f_followe_44883f_idx"),
+                    models.Index(fields=["following"], name="followers_f_followi_19f414_idx"),
                 ],
                 "constraints": [
                     models.UniqueConstraint(fields=("follower", "following"), name="unique_follow_relationship"),

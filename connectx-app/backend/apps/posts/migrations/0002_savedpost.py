@@ -36,7 +36,7 @@ class Migration(migrations.Migration):
             ],
             options={
                 "ordering": ["-created_at"],
-                "indexes": [models.Index(fields=["user", "-created_at"], name="posts_saved_user_id_4861e6_idx")],
+                "indexes": [models.Index(fields=["user", "-created_at"], name="posts_saved_user_id_2a11f0_idx")],
                 "constraints": [
                     models.UniqueConstraint(fields=("user", "post"), name="unique_user_saved_post"),
                 ],
