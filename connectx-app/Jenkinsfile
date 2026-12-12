@@ -22,9 +22,6 @@ pipeline {
     environment {
         FRONTEND_IMAGE = "${params.DOCKERHUB_NAMESPACE}/connectx-frontend"
         BACKEND_IMAGE  = "${params.DOCKERHUB_NAMESPACE}/connectx-backend"
-        GIT_SHA        = ""
-        APP_DIR        = "."
-        GITOPS_SUBDIR  = "overlays"
     }
 
     stages {
@@ -33,7 +30,13 @@ pipeline {
                 checkout scm
                 script {
                     env.GIT_SHA = sh(script: 'git rev-parse --short=12 HEAD', returnStdout: true).trim()
-                    env.APP_DIR = fileExists('connectx-app/frontend/package.json') ? 'connectx-app' : '.'
+                    if (fileExists('connectx-app/frontend/package.json')) {
+                        env.APP_DIR = 'connectx-app'
+                    } else if (fileExists('frontend/package.json')) {
+                        env.APP_DIR = '.'
+                    } else {
+                        error('Could not find frontend/package.json at repo root or under connectx-app/. Make sure connectx-app/ is pushed to GitHub.')
+                    }
                     echo "Building ConnectX commit SHA: ${env.GIT_SHA} (APP_DIR=${env.APP_DIR})"
                 }
             }
@@ -44,7 +47,10 @@ pipeline {
                 stage('Frontend Dependencies') {
                     steps {
                         dir("${env.APP_DIR}/frontend") {
-                            sh 'if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi'
+                            sh '''
+                                docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp -v "$(pwd):/app" -w /app node:20-alpine \
+                                    sh -c "if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi"
+                            '''
                         }
                     }
                 }
@@ -52,10 +58,8 @@ pipeline {
                     steps {
                         dir("${env.APP_DIR}/backend") {
                             sh '''
-                                python3 -m venv .venv
-                                . .venv/bin/activate
-                                pip install --upgrade pip
-                                pip install -r requirements.txt
+                                docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp -v "$(pwd):/app" -w /app python:3.12-slim \
+                                    sh -c "python -m venv .venv && . .venv/bin/activate && pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir -r requirements.txt"
                             '''
                         }
                     }
@@ -66,8 +70,10 @@ pipeline {
         stage('3. Frontend Tests & Build') {
             steps {
                 dir("${env.APP_DIR}/frontend") {
-                    sh 'npm test'
-                    sh 'npm run build'
+                    sh '''
+                        docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp -v "$(pwd):/app" -w /app node:20-alpine \
+                            sh -c "npm test && npm run build"
+                    '''
                 }
             }
         }
@@ -76,10 +82,8 @@ pipeline {
             steps {
                 dir("${env.APP_DIR}/backend") {
                     sh '''
-                        . .venv/bin/activate
-                        python manage.py check --settings=config.settings.test
-                        python manage.py makemigrations --check --dry-run --settings=config.settings.test
-                        pytest
+                        docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp -v "$(pwd):/app" -w /app python:3.12-slim \
+                            sh -c ". .venv/bin/activate && python manage.py check --settings=config.settings.test && python manage.py makemigrations --check --dry-run --settings=config.settings.test && pytest"
                     '''
                 }
             }
@@ -90,7 +94,10 @@ pipeline {
                 stage('Frontend ESLint') {
                     steps {
                         dir("${env.APP_DIR}/frontend") {
-                            sh 'npm run lint'
+                            sh '''
+                                docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp -v "$(pwd):/app" -w /app node:20-alpine \
+                                    sh -c "npm run lint"
+                            '''
                         }
                     }
                 }
@@ -98,8 +105,8 @@ pipeline {
                     steps {
                         dir("${env.APP_DIR}/backend") {
                             sh '''
-                                . .venv/bin/activate
-                                flake8 .
+                                docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp -v "$(pwd):/app" -w /app python:3.12-slim \
+                                    sh -c ". .venv/bin/activate && flake8 ."
                             '''
                         }
                     }
