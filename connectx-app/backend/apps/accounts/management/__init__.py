@@ -1,1 +1,1 @@
-
+# Accounts management package

@@ -9,7 +9,7 @@ from rest_framework.views import APIView
 
 from apps.accounts.models import User
 from apps.notifications.services import create_notification
-from .models import Conversation, Message
+from .models import Conversation
 from .serializers import ConversationSerializer, MessageSerializer
 
 
@@ -40,7 +40,10 @@ class StartConversationView(APIView):
             return Response({"detail": "username is required."}, status=status.HTTP_400_BAD_REQUEST)
         target = get_object_or_404(User, username=username, is_active=True)
         if target == request.user:
-            return Response({"detail": "Cannot start a conversation with yourself."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"detail": "Cannot start a conversation with yourself."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         target_profile = getattr(target, "profile", None)
         if target_profile and not target_profile.allow_messages_from_everyone:
             from apps.followers.models import Follow

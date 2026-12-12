@@ -144,7 +144,7 @@ def test_stories_expiration_and_cleanup(api_client, user_factory):
 @pytest.mark.django_db
 def test_direct_messages_and_search(api_client, user_factory):
     alice = user_factory(username="alice")
-    bob = user_factory(username="bob")
+    user_factory(username="bob")
 
     api_client.force_authenticate(user=alice)
     conv_res = api_client.post("/api/v1/chat/conversations/start/", {"username": "bob"}, format="json")
