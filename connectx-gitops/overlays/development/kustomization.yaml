@@ -9,10 +9,10 @@ resources:
 images:
   - name: arya51090/connectx-frontend
     newName: arya51090/connectx-frontend
-    newTag: 9295f3e503d7
+    newTag: faba97c92cdd
   - name: arya51090/connectx-backend
     newName: arya51090/connectx-backend
-    newTag: 9295f3e503d7
+    newTag: faba97c92cdd
 
 patches:
   - path: patches.yaml
