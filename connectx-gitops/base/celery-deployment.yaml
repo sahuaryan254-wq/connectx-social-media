@@ -28,7 +28,7 @@ spec:
         - name: celery
           image: arya51090/connectx-backend:latest
           imagePullPolicy: IfNotPresent
-          command: ["celery", "-A", "config", "worker", "-B", "-l", "info"]
+          command: ["celery", "-A", "config", "worker", "-B", "--concurrency=2", "-l", "info"]
           envFrom:
             - configMapRef:
                 name: connectx-config
@@ -46,10 +46,25 @@ spec:
               memory: "512Mi"
           livenessProbe:
             exec:
-              command: ["sh", "-c", "celery -A config inspect ping -d celery@$HOSTNAME || exit 1"]
-            initialDelaySeconds: 30
+              command:
+                - python
+                - -c
+                - |
+                  import os, pathlib, redis
+                  found = False
+                  for p in pathlib.Path('/proc').glob('[0-9]*/cmdline'):
+                      try:
+                          if b'celery' in p.read_bytes():
+                              found = True
+                              break
+                      except OSError:
+                          pass
+                  assert found, 'celery process not running'
+                  redis.Redis.from_url(os.environ['CELERY_BROKER_URL'], socket_timeout=3).ping()
+            initialDelaySeconds: 45
             periodSeconds: 30
             timeoutSeconds: 10
+            failureThreshold: 3
           volumeMounts:
             - name: media-tmp
               mountPath: /app/mediafiles
