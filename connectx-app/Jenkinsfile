@@ -190,7 +190,7 @@ pipeline {
         stage('12. Update GitOps Repository for Argo CD') {
             steps {
                 withCredentials([usernamePassword(
-                    credentialsId: 'github-gitops-token',
+                    credentialsId: 'sahuaryan254-wq',
                     usernameVariable: 'GIT_USER',
                     passwordVariable: 'GIT_TOKEN'
                 )]) {
