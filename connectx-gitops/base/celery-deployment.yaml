@@ -21,6 +21,9 @@ spec:
       serviceAccountName: connectx-app-sa
       securityContext:
         runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
       containers:
         - name: celery
           image: arya51090/connectx-backend:latest

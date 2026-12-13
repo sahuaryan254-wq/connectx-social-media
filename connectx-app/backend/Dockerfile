@@ -10,8 +10,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 # Create non-root runtime user
-RUN groupadd --system connectx \
-    && useradd --system --gid connectx --create-home connectx
+RUN groupadd --system --gid 999 connectx \
+    && useradd --system --uid 999 --gid connectx --create-home connectx
 
 # Install production Python wheels only (psycopg[binary] bundles libpq; no gcc/apt overhead)
 COPY requirements.txt .
@@ -23,7 +23,7 @@ RUN mkdir -p /app/staticfiles /app/mediafiles \
     && chmod +x /app/entrypoint.sh \
     && chown -R connectx:connectx /app
 
-USER connectx
+USER 999
 
 VOLUME ["/app/staticfiles", "/app/mediafiles"]
 
